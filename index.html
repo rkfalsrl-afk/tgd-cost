@@ -2237,6 +2237,27 @@ function authFail(err){
   return true;
 }
 
+/* 서버가 알려 준 역할·권한으로 이 기기 화면을 맞춘다 (관리자가 권한을 바꾸면 다음 동기화에 바로 반영) */
+function syncSessionFromResponse(res){
+  if(!res || !res.role) return;
+  const role = res.role === 'admin' ? 'admin' : 'staff';
+  const perms = Array.isArray(res.perms) ? res.perms.filter(function(t){ return TABS_ALL.indexOf(t) >= 0; }) : [];
+  if(role === session.role && perms.join(',') === session.perms.join(',')) return;
+  session.role = role;
+  session.perms = perms;
+  if(res.user) session.user = res.user;
+  const rec = readTokenRecord();
+  if(rec){
+    rec.role = role; rec.perms = perms;
+    writeTokenRecord(rec, !!localStorage.getItem(TOK_KEY));
+  }
+  applyRole();
+  const cur = $('#tabbar .tab.active');
+  const curTab = cur ? cur.dataset.tab : '';
+  if(!hasPerm(curTab)) switchTab(firstAllowedTab());
+  toast(role === 'admin' ? '관리자 권한으로 바뀌어 화면을 맞췄습니다.' : '권한이 바뀌어 화면을 맞췄습니다.');
+}
+
 /* 시트에서 받은 자료를 지금 역할에 맞게 화면에 넣는다 */
 function applySheetData(rawData, savedAt){
   const keepUrl = sheetUrl(), keepAuto = !!state.settings.syncAuto;
@@ -2586,6 +2607,7 @@ function doPullSheet(){
   sheetApi('load', {}, 'GET').then(function(res){
     syncBusy = false;
     if(!res || !res.ok) throw resError(res);
+    syncSessionFromResponse(res);
     if(!res.data){
       sheetFailed = false; sheetFailMsg = '';
       renderSheetStatus();
@@ -2622,6 +2644,7 @@ function silentPullSheet(force){
     syncBusy = false;
     lastSilentPullAt = Date.now();
     if(!res || !res.ok) throw resError(res);
+    syncSessionFromResponse(res);
     if(!res.data){                       /* 시트에 아직 저장된 자료가 없으면 이 기기 자료를 그대로 둔다 */
       sheetFailed = false; sheetFailMsg = '';
       renderSheetStatus();
