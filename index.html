@@ -2147,6 +2147,8 @@ function loginFailText(err){
   if(/HTTP 40[13]/.test(msg)) return '/exec 주소와 배포 권한을 확인해 주세요 — 액세스 권한을 [모든 사용자]로 다시 배포해야 합니다.';
   if(/HTTP 404/.test(msg)) return '/exec 주소가 맞는지 확인해 주세요.';
   if(/HTTP 5\d\d/.test(msg)) return '구글 시트 쪽에서 오류가 났습니다. 잠시 뒤에 다시 시도해 주세요.';
+  if(/unknown action/i.test(msg)) return '시트(Code.gs)가 아직 예전 판입니다.\n새 Code.gs를 붙여넣고 [배포 관리 → ✏️ → 새 버전]으로 다시 배포한 뒤 시도해 주세요.';
+  if(/unexpected token|json/i.test(msg)) return '시트가 앱이 알아보는 형식으로 답하지 않았습니다.\nCode.gs를 새 판으로 다시 배포했는지 확인해 주세요.';
   if(/failed to fetch|networkerror|load failed/i.test(msg)) return '시트에 연결하지 못했습니다. 인터넷 연결과 주소를 확인해 주세요.';
   return msg || '로그인하지 못했습니다.';
 }
