@@ -676,6 +676,37 @@ body.ask-open{overflow:hidden}
   .tab .tab-ico .ico{width:15px;height:15px}
 }
 
+/* ========== 모바일 하단 고정 탭바 (720px 이하) ========== */
+/* PC는 지금처럼 위쪽 탭, 폰은 엄지 닿는 아래쪽 고정 탭 — 냉동실·설비·창고와 같은 톤 */
+@media (max-width:720px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  main{padding-bottom:24px}
+  .app-footer{padding-bottom:10px}
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:90;
+    display:flex;gap:2px;overflow:visible;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#1b2942 0%,#162238 100%);
+    border-top:1px solid rgba(255,255,255,.06);border-bottom:0;
+    box-shadow:0 -8px 22px -16px rgba(15,23,42,.7);
+  }
+  .tabbar::after{display:none}
+  .tab{
+    flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:6px 2px;border-radius:12px;font-size:11px;line-height:1.2;letter-spacing:-.02em;
+    color:#a7b6cb;border-color:transparent;
+  }
+  .tab:hover{background:transparent;color:#dbe4f0;border-color:transparent}
+  .tab .tab-ico{margin-right:0;display:flex}
+  .tab .tab-ico .ico{width:18px;height:18px;vertical-align:0}
+  .tab .tl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tab.active{background:#fff;color:var(--navy);border-color:#fff;box-shadow:0 8px 18px -14px rgba(0,0,0,.85)}
+  /* 다섯 칸에 다 들어가도록 마지막 탭 이름만 모바일에서 짧게 (점 세 개 없이) */
+  .tab[data-tab="print"] .tl{font-size:0}
+  .tab[data-tab="print"] .tl::after{content:"인쇄·기록";font-size:11px}
+  .toast,#toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+
 /* ========== 인쇄 ========== */
 @media print{
   @page{size:A4;margin:12mm 12mm 12mm 20mm}   /* 왼쪽 펀치 여백 20mm — 새 앱 기본틀 */
@@ -765,11 +796,11 @@ body.ask-open{overflow:hidden}
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="화면 선택">
-  <button class="tab active" data-tab="calc"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></span>메뉴 원가</button>
-  <button class="tab" data-tab="mat"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-basket"/></svg></span>재료 단가표</button>
-  <button class="tab" data-tab="bep"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-chart"/></svg></span>손익분기</button>
-  <button class="tab" data-tab="gravity"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-scale"/></svg></span>비중·부피</button>
-  <button class="tab" data-tab="print"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-printer"/></svg></span>인쇄·기록 파일</button>
+  <button class="tab active" data-tab="calc"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></span><span class="tl">메뉴 원가</span></button>
+  <button class="tab" data-tab="mat"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-basket"/></svg></span><span class="tl">재료 단가표</span></button>
+  <button class="tab" data-tab="bep"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-chart"/></svg></span><span class="tl">손익분기</span></button>
+  <button class="tab" data-tab="gravity"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-scale"/></svg></span><span class="tl">비중·부피</span></button>
+  <button class="tab" data-tab="print"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-printer"/></svg></span><span class="tl">인쇄·기록 파일</span></button>
 </nav>
 
 <main>
