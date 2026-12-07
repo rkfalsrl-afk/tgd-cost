@@ -191,6 +191,10 @@ input,select{font:inherit;color:inherit}
 .tab:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.1)}
 .tab.active{background:#fff;color:var(--navy);border-color:#fff;box-shadow:0 8px 18px -14px rgba(0,0,0,.85)}
 .tab.active .tab-ico{color:var(--blue)}
+/* PC 큰 화면 — 상단 탭 줄을 네이비 바 가운데로 (폰은 아래 고정 탭바 그대로) */
+@media (min-width:721px){
+  .tabbar{justify-content:center}
+}
 
 /* ========== 패널 ========== */
 main{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
@@ -796,10 +800,10 @@ body.ask-open{overflow:hidden}
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="화면 선택">
-  <button class="tab" data-tab="mat"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-basket"/></svg></span><span class="tl">재료 단가표</span></button>
-  <button class="tab" data-tab="gravity"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-scale"/></svg></span><span class="tl">비중·부피</span></button>
   <button class="tab active" data-tab="calc"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></span><span class="tl">메뉴 원가</span></button>
+  <button class="tab" data-tab="mat"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-basket"/></svg></span><span class="tl">재료 단가표</span></button>
   <button class="tab" data-tab="bep"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-chart"/></svg></span><span class="tl">손익분기</span></button>
+  <button class="tab" data-tab="gravity"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-scale"/></svg></span><span class="tl">비중·부피</span></button>
   <button class="tab" data-tab="print"><span class="tab-ico" aria-hidden="true"><svg class="ico"><use href="#i-printer"/></svg></span><span class="tl">인쇄·기록 파일</span></button>
 </nav>
 
