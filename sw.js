@@ -1,7 +1,7 @@
 /* 태극당 원가 계산기 — 오프라인 캐시 서비스워커
    앱은 단일 HTML 파일이라 화면 전체(HTML·CSS·JS·로고)가 캐시 하나로 열린다.
    자료는 브라우저 localStorage 에 남으므로 인터넷이 끊겨도 계산·인쇄가 모두 된다. */
-const CACHE = 'tgd-cost-app-v3';
+const CACHE = 'tgd-cost-app-v4';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
