@@ -822,6 +822,33 @@ body.no-mat .calc-grid{grid-template-columns:minmax(0,1fr)}
 /* 단가를 볼 수 없는 직원은 메뉴 구조·가격을 고칠 수 없으므로 그 버튼도 감춘다 */
 body.no-mat .cat-manage,body.no-mat .menu-chip.add,body.no-mat [data-act="apply-rec"]{display:none !important}
 body.role-staff > .sample-bar{display:none !important}
+/* 직원 계정은 보기 전용 — 메뉴·재료 단가를 고쳐도 시트에 남지 않으므로 입력을 막는다 */
+body.role-staff #editor-card input,
+body.role-staff #editor-card select,
+body.role-staff #editor-card .chip,
+body.role-staff #editor-card .step-btn,
+body.role-staff #editor-card .unit-toggle,
+body.role-staff #editor-card .icon-btn,
+body.role-staff #editor-card .btn,
+body.role-staff #mat-form input,
+body.role-staff #mat-form .chip,
+body.role-staff #mat-form .btn,
+body.role-staff #mat-list input,
+body.role-staff #mat-list select,
+body.role-staff #mat-list .icon-btn,
+body.role-staff #mat-list .mat-cat-toggle,
+body.role-staff .cat-manage,
+body.role-staff .menu-chip.add,
+body.role-staff #panel-bep input,
+body.role-staff #panel-bep .chip,
+body.role-staff #delivery-card input,
+body.role-staff #delivery-card .chip,
+body.role-staff #delivery-card .link-btn{pointer-events:none;opacity:.88}
+body.role-staff #editor-card::before{
+  content:'보기 전용 — 메뉴와 재료 단가는 관리자가 고칩니다';
+  display:block;margin:0 0 12px;font-size:12px;font-weight:800;color:#8a5a12;
+  background:var(--warn-bg);border:1px solid #f3d6a6;border-radius:10px;padding:7px 10px;
+}
 .mask-note{
   display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 12px;border-radius:12px;
   background:var(--warn-bg);border:1px solid #f3d6a6;color:#7a4c0d;font-size:12.5px;font-weight:800;line-height:1.45;
@@ -2537,6 +2564,7 @@ function sheetApi(action, payload, method){
 function scheduleAutoSync(){
   if(syncAutoMute) return;
   if(!session.token) return;
+  if(!hasPerm('gravity')) return;          /* 직원 중 비중·부피 권한이 없으면 보낼 것이 없다 */
   if(!sheetReady() || !state.settings.syncAuto) return;
   clearTimeout(autoSyncTimer);
   autoSyncTimer = setTimeout(function(){ autoSyncTimer = null; pushSheet(true); }, 1600);
