@@ -1,0 +1,19 @@
+{
+  "name": "태극당 원가 계산기",
+  "short_name": "원가계산기",
+  "description": "태극당 광주공장 내부용 원가·마진 계산기 — 재료 단가, 1회 생산 수량, 로스율, 비중(g/ml) 환산, 손익분기까지 한 번에 계산합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/tgd-cost/",
+  "start_url": "/tgd-cost/",
+  "scope": "/tgd-cost/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F5F9",
+  "theme_color": "#162238",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
