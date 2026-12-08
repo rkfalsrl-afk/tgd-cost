@@ -761,6 +761,30 @@ body.is-locked > footer.app-footer{display:none !important}
 .lock-logo .ico{width:26px;height:26px;stroke-width:1.9}
 .lock-title{font-size:18px;font-weight:800;letter-spacing:-.025em;color:var(--navy);text-align:center}
 .lock-sub{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;margin:4px 0 18px;line-height:1.5}
+/* 로그인 · 회원가입 · 승인 대기 (2026-12-08 v2.1) */
+.lock-tabs{display:flex;gap:4px;background:#eef3fa;border-radius:12px;padding:3px;margin:0 0 14px}
+.lock-tabs button{flex:1;min-height:38px;border-radius:9px;font-size:13px;font-weight:800;color:#5b6b86;background:transparent;border:0;transition:.15s}
+.lock-tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.16)}
+.lock-note{font-size:12px;font-weight:700;color:var(--muted);line-height:1.55;margin:0 0 11px}
+.lock-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lock-pending{text-align:center;padding:4px 0 2px}
+.lock-pending .pend-icon{font-size:34px;line-height:1.1}
+.lock-pending .pend-t{font-size:16px;font-weight:800;color:var(--navy);margin-top:4px}
+.lock-pending .pend-m{font-size:13px;font-weight:800;color:#b45309;margin-top:6px}
+.lock-pending .pend-hint{font-size:12px;color:var(--muted);font-weight:700;line-height:1.55;margin:8px 0 12px}
+.lock-btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line-2);box-shadow:none;margin-top:8px}
+.lock-url-toggle{text-align:right;margin:12px 0 2px}
+.lock-url-toggle .mini{font-size:11.5px;font-weight:800;color:var(--blue);background:none;border:0;text-decoration:underline;padding:0}
+/* 👥 가입 승인 대기 */
+.u-pending{border-bottom:1px dashed var(--line-2);padding-bottom:12px;margin-bottom:2px}
+.u-pending h4{font-size:13px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;margin:6px 0 2px}
+.u-pending h4 .cnt{font-size:11px;font-weight:800;color:#8a5a12;background:#fdf3e2;border:1px solid #f3ddb5;border-radius:999px;padding:2px 8px}
+.u-pending .u-empty{padding:8px 4px}
+.u-row.pending{background:#fffaf0;border-color:#f3ddb5}
+.u-pname{flex:1 1 auto;font-size:14.5px;font-weight:800;color:var(--navy)}
+.u-badge.pending{color:#8a5a12;background:#fdf3e2;border-color:#f3ddb5}
+.u-badge.ok{color:#166534;background:#f0fdf4;border-color:#bbf7d0}
+.u-badge.off{color:#8b3a3a;background:#fdeeee;border-color:#f5c9c9}
 .lock-field{margin-bottom:10px}
 .lock-field label{display:block;font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:5px}
 .lock-field input{
@@ -889,15 +913,17 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
   <div class="lock-card">
     <div class="lock-logo"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></div>
     <h1 class="lock-title">태극당 원가 계산기</h1>
-    <p class="lock-sub">내 원가 자료는 비밀번호로 잠겨 있습니다<br>관리자·직원 계정마다 열 수 있는 탭이 다릅니다</p>
+    <p class="lock-sub">내 원가 자료는 <b>이름 · 비밀번호</b>로 잠겨 있습니다<br>관리자·직원 계정마다 열 수 있는 탭이 다릅니다</p>
+
+    <div class="lock-tabs" id="lock-tabs" role="tablist">
+      <button type="button" class="on" data-act="lock-tab" data-v="login" role="tab" aria-selected="true">로그인</button>
+      <button type="button" data-act="lock-tab" data-v="join" role="tab" aria-selected="false">회원가입</button>
+    </div>
+
     <form id="lock-form" novalidate>
-      <div class="lock-url-saved" id="lock-url-saved" hidden>
-        <b><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>구글 시트 연결됨</b>
-        <button type="button" class="mini" data-act="lock-url-change">주소 바꾸기</button>
-      </div>
-      <div class="lock-field" id="lock-url-row">
-        <label for="login-url">구글 시트 주소(/exec)</label>
-        <input id="login-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      <div class="lock-field">
+        <label for="login-name">이름</label>
+        <input id="login-name" type="text" maxlength="20" autocomplete="username" placeholder="이름 (관리자는 ‘관리자’)" autocapitalize="off" autocorrect="off" spellcheck="false">
       </div>
       <div class="lock-field">
         <label for="login-pin">비밀번호</label>
@@ -907,17 +933,54 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
       <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
       <button type="submit" class="lock-btn" id="login-btn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-unlock"/></svg>로그인</button>
     </form>
+
+    <form id="join-form" hidden novalidate>
+      <p class="lock-note">처음이면 <b>회원가입</b>으로 신청하고 관리자 승인을 받으세요. 승인 전에는 자료가 하나도 보이지 않습니다.</p>
+      <div class="lock-field">
+        <label for="join-name">이름</label>
+        <input id="join-name" type="text" maxlength="20" autocomplete="off" placeholder="이름 (예: 김주임)" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="lock-two">
+        <div class="lock-field">
+          <label for="join-pin">비밀번호 (4~40자)</label>
+          <input id="join-pin" type="password" maxlength="40" autocomplete="new-password" placeholder="4자 이상">
+        </div>
+        <div class="lock-field">
+          <label for="join-pin2">한 번 더</label>
+          <input id="join-pin2" type="password" maxlength="40" autocomplete="new-password" placeholder="한 번 더">
+        </div>
+      </div>
+      <p class="lock-msg" id="join-msg" role="status" aria-live="polite"></p>
+      <button type="submit" class="lock-btn" id="join-btn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-users"/></svg>회원가입 요청</button>
+    </form>
+
+    <div class="lock-pending" id="lock-pending" hidden>
+      <div class="pend-icon" aria-hidden="true">⏳</div>
+      <div class="pend-t"><b id="pending-name"></b> 님</div>
+      <div class="pend-m" id="pending-msg">관리자 승인 대기 중입니다</div>
+      <p class="pend-hint">관리자가 <b>👥 직원 계정 · 권한 관리</b>에서 승인하면 들어올 수 있습니다.</p>
+      <button type="button" class="lock-btn" data-act="pending-check" id="pending-btn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-rotate"/></svg>다시 확인</button>
+      <button type="button" class="lock-btn ghost" data-act="pending-back">다른 이름으로 로그인</button>
+    </div>
+
+    <div class="lock-url-toggle"><button type="button" class="mini" data-act="lock-url-toggle" id="lock-url-toggle" aria-expanded="false">처음 연결하기 / 시트 주소 입력</button></div>
+    <div class="lock-field" id="lock-url-row" hidden>
+      <label for="login-url">구글 시트 주소(/exec)</label>
+      <input id="login-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+
     <details class="lock-help">
       <summary>처음 설정하는 방법 (구글 시트, 5분)</summary>
       <ol>
         <li>빈 구글 시트에서 <b>확장 프로그램 → Apps Script</b>를 열고 <b>Code.gs</b>를 통째로 붙여넣습니다.</li>
         <li><b>프로젝트 설정 → 스크립트 속성</b>에 <b>APP_PASSWORD</b>(관리자 비밀번호)를 넣습니다.</li>
         <li><b>배포 → 새 배포 → 웹 앱</b> · 실행 계정 <b>나</b> · 액세스 <b>모든 사용자</b>로 배포하고 <b>/exec</b> 주소를 복사합니다.</li>
-        <li>위 칸에 그 주소와 비밀번호를 넣고 <b>[로그인]</b>을 누릅니다. 관리자로 들어가면 <b>👥 권한 관리</b>에서 직원 계정을 만듭니다.</li>
+        <li>아래 <b>[처음 연결하기 / 시트 주소 입력]</b>에 그 주소를 넣고 <b>[로그인]</b>을 누릅니다.</li>
+        <li>관리자는 <b>이름 ‘관리자’ + APP_PASSWORD</b>로 들어옵니다. 직원은 <b>[회원가입]</b>으로 신청하고, 관리자가 <b>👥 직원 계정 · 권한 관리</b>에서 승인하면 들어올 수 있습니다.</li>
       </ol>
       <p style="margin-top:8px">주소와 비밀번호는 이 기기 브라우저에만 저장되고, 페이지(GitHub)에는 들어가지 않습니다.</p>
     </details>
-    <div class="lock-foot"><span>© 2026 일마</span><span>내부용 · 비밀번호 필요</span></div>
+    <div class="lock-foot"><span>© 2026 일마</span><span>내부용 · 이름·비밀번호 필요</span></div>
   </div>
 </div>
 
@@ -1551,10 +1614,14 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
       <h3 id="users-title"><svg class="ico ico-sm ico-head" aria-hidden="true"><use href="#i-users"/></svg> 직원 계정 · 권한 관리</h3>
       <button type="button" class="icon-btn" data-act="users-close" aria-label="권한 관리 닫기" title="닫기"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <p class="cat-modal-desc">직원 계정마다 열어 줄 탭을 고릅니다. 처음에는 <b>비중·부피</b>만 켜져 있습니다. 권한이 없는 탭의 자료(단가·판매가·원가·고정비)는 구글 시트에서 아예 내려가지 않습니다.</p>
+    <p class="cat-modal-desc">직원은 <b>이름 + 비밀번호</b>로 로그인합니다. <b>[회원가입]</b>으로 신청한 사람은 여기 <b>가입 승인 대기</b>에 뜨고, <b>[승인]</b>해야 들어올 수 있습니다. 승인할 때 열어 줄 탭을 고르세요(처음에는 <b>비중·부피</b>만 켜져 있습니다). 권한이 없는 탭의 자료(단가·판매가·원가·고정비)는 구글 시트에서 아예 내려가지 않습니다.</p>
+    <div class="u-pending" id="u-pending-box">
+      <h4>가입 승인 대기 <span class="cnt" id="u-pending-count">0명</span></h4>
+      <div class="users-list" id="u-pending-list"></div>
+    </div>
     <div class="users-list" id="users-list"></div>
     <div class="u-new">
-      <h4>새 직원 계정</h4>
+      <h4>새 직원 계정 (관리자가 바로 만들기)</h4>
       <div class="u-new-row">
         <input id="u-name" type="text" maxlength="20" placeholder="이름 (예: 김주임)" autocomplete="off" aria-label="직원 이름">
         <input id="u-pw" type="password" maxlength="40" placeholder="비밀번호 4자 이상" autocomplete="new-password" aria-label="직원 비밀번호">
@@ -2108,27 +2175,73 @@ function lockMsg(msg, info){
   el.textContent = msg || '';
   el.classList.toggle('info', !!msg && !!info);
 }
-function lockBusy(on){
+function joinMsg(msg){
+  const el = $('#join-msg');
+  if(!el) return;
+  el.textContent = msg || '';
+}
+function lockBusy(on, which){
   loggingIn = !!on;
-  const b = $('#login-btn');
-  if(b){ b.disabled = !!on; b.innerHTML = ico(on ? 'rotate' : 'unlock', 'ico-sm') + (on ? ' 확인 중…' : '로그인'); }
+  const l = $('#login-btn'), j = $('#join-btn'), p = $('#pending-btn');
+  if(l){ l.disabled = !!on; l.innerHTML = ico(which === 'login' && on ? 'rotate' : 'unlock', 'ico-sm') + (which === 'login' && on ? ' 확인 중…' : '로그인'); }
+  if(j){ j.disabled = !!on; j.innerHTML = ico(which === 'join' && on ? 'rotate' : 'users', 'ico-sm') + (which === 'join' && on ? ' 보내는 중…' : '회원가입 요청'); }
+  if(p){ p.disabled = !!on; p.innerHTML = ico('rotate', 'ico-sm') + (which === 'pending' && on ? ' 확인 중…' : '다시 확인'); }
+}
+
+/* =========================================================
+   잠금 화면 세 가지 보기 — 로그인 / 회원가입 / 승인 대기
+   ========================================================= */
+let lockView = 'login';
+let pendingName = '';          /* 승인 대기 중인 이름 (이 기기 메모리에만) */
+let pendingPin = '';           /* 승인 대기 중인 비밀번호 — 저장하지 않는다 */
+
+function setLockView(v){
+  lockView = (v === 'join' || v === 'pending') ? v : 'login';
+  const lf = $('#lock-form'), jf = $('#join-form'), pf = $('#lock-pending'), tabs = $('#lock-tabs');
+  if(lf) lf.hidden = lockView !== 'login';
+  if(jf) jf.hidden = lockView !== 'join';
+  if(pf) pf.hidden = lockView !== 'pending';
+  if(tabs) tabs.hidden = lockView === 'pending';
+  $$('#lock-tabs button').forEach(function(b){
+    const on = b.dataset.v === lockView;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if(lockView === 'join'){
+    const n = $('#join-name');
+    if(n && !n.value){ const l = $('#login-name'); if(l && l.value) n.value = l.value; }
+  }
+}
+/* 구글 시트 주소 칸은 평소 접어 둔다 — [처음 연결하기 / 시트 주소 입력]을 눌렀을 때만 */
+function setLockUrlOpen(open){
+  const row = $('#lock-url-row'), tg = $('#lock-url-toggle'), inp = $('#login-url');
+  if(row) row.hidden = !open;
+  if(tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open){
+    if(inp && !inp.value) inp.value = sheetUrl() || savedUrl();
+    if(row){ try{ row.scrollIntoView({block:'nearest'}); }catch(e){} }
+  }
 }
 function syncLockUrl(){
-  const url = sheetUrl();
-  const inp = $('#login-url'), saved = $('#lock-url-saved'), row = $('#lock-url-row');
-  if(inp) inp.value = url;
-  if(saved) saved.hidden = !url;
-  if(row) row.hidden = !!url;
+  const url = sheetUrl() || savedUrl();
+  const inp = $('#login-url'), tg = $('#lock-url-toggle'), row = $('#lock-url-row');
+  if(inp && document.activeElement !== inp) inp.value = url;
+  if(tg) tg.textContent = url ? '시트 주소 바꾸기' : '처음 연결하기 / 시트 주소 입력';
+  if(url && row) row.hidden = true;      /* 이미 연결된 기기에서는 접힌 채로 */
 }
 function showLock(msg, info){
   document.body.classList.add('is-locked');
+  setLockView('login');
+  setLockUrlOpen(false);
   syncLockUrl();
   lockMsg(msg || '', info);
+  joinMsg('');
   setTimeout(function(){
-    const el = $('#login-pin');
+    const el = $('#login-name');
     if(el && document.body.classList.contains('is-locked')){ try{ el.focus(); }catch(e){} }
   }, 40);
 }
+
 /* 역할에 맞게 탭·패널·상단 버튼을 켜고 끈다 */
 function applyRole(){
   document.body.classList.toggle('role-staff', isStaff());
@@ -2136,7 +2249,13 @@ function applyRole(){
   $$('#tabbar .tab').forEach(function(b){ b.hidden = !hasPerm(b.dataset.tab); });
   $$('[data-panel]').forEach(function(p){ p.hidden = !hasPerm(p.dataset.panel); });
   const chip = $('#role-chip');
-  if(chip){ chip.hidden = !session.role; chip.textContent = isAdmin() ? '관리자' : '직원'; chip.classList.toggle('staff', isStaff()); }
+  if(chip){
+    chip.hidden = !session.role;
+    const who = String((session.user && session.user.name) || '').trim();
+    chip.textContent = isAdmin() ? '관리자' : (who || '직원');
+    chip.title = isAdmin() ? '관리자로 들어왔습니다' : (who ? who + ' 님으로 들어왔습니다' : '직원으로 들어왔습니다');
+    chip.classList.toggle('staff', isStaff());
+  }
   const ub = $('#btn-users'); if(ub) ub.hidden = !isAdmin();
   const lb = $('#btn-lock'); if(lb) lb.hidden = !session.role;
   const maskNote = $('#calc-mask-note');
@@ -2168,7 +2287,11 @@ function loginFailText(err){
   const code = String((err && err.code) || '');
   const msg = String((err && err.message) || '');
   if(code === 'no_password') return '시트(Code.gs)에 비밀번호가 아직 없습니다.\nApps Script [프로젝트 설정 → 스크립트 속성]에 APP_PASSWORD 를 넣고 [배포 관리 → 새 버전]으로 다시 배포한 뒤, 페이지를 새로 여세요.';
+  if(code === 'bad_name') return msg || '이름을 확인해 주세요. 처음이면 [회원가입]으로 신청하세요.';
   if(code === 'bad_pin') return msg || '비밀번호가 맞지 않습니다.';
+  if(code === 'pending') return msg || '관리자 승인 대기 중입니다.';
+  if(code === 'rejected') return msg || '가입 요청이 거절되었습니다. 관리자에게 문의해 주세요.';
+  if(code === 'revoked') return msg || '승인이 취소된 계정입니다. 관리자에게 다시 승인을 요청해 주세요.';
   if(code === 'locked') return msg || '비밀번호를 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.';
   if(/HTTP 40[13]/.test(msg)) return '/exec 주소와 배포 권한을 확인해 주세요 — 액세스 권한을 [모든 사용자]로 다시 배포해야 합니다.';
   if(/HTTP 404/.test(msg)) return '/exec 주소가 맞는지 확인해 주세요.';
@@ -2178,16 +2301,57 @@ function loginFailText(err){
   if(/failed to fetch|networkerror|load failed/i.test(msg)) return '시트에 연결하지 못했습니다. 인터넷 연결과 주소를 확인해 주세요.';
   return msg || '로그인하지 못했습니다.';
 }
+function joinFailText(err){
+  const code = String((err && err.code) || '');
+  const msg = String((err && err.message) || '');
+  if(code === 'exists') return msg || '이미 승인된 이름입니다. 그 이름으로 로그인하거나 다른 이름을 써 주세요.';
+  if(code === 'reserved') return msg || '관리자 이름으로는 가입할 수 없습니다.';
+  if(code === 'bad_name' || code === 'bad_pin' || code === 'full') return msg;
+  if(code === 'no_password') return '시트(Code.gs)에 관리자 비밀번호가 아직 없습니다. 관리자에게 문의해 주세요.';
+  if(/HTTP 40[13]/.test(msg)) return '/exec 주소와 배포 권한을 확인해 주세요 — 액세스 권한을 [모든 사용자]로 다시 배포해야 합니다.';
+  if(/HTTP 404/.test(msg)) return '/exec 주소가 맞는지 확인해 주세요.';
+  if(/unknown action/i.test(msg)) return '시트(Code.gs)가 아직 예전 판입니다. 새 Code.gs로 다시 배포한 뒤 시도해 주세요.';
+  if(/failed to fetch|networkerror|load failed/i.test(msg)) return '시트에 연결하지 못했습니다. 인터넷 연결과 주소를 확인해 주세요.';
+  return msg || '가입 신청을 보내지 못했습니다.';
+}
+
+/* 로그인 성공 — 토큰을 이 기기에 남기고 화면을 연다 */
+function finishLogin(res, url, remember, named){
+  const exp = Number(res.expiresAt) || (Date.now() + 24 * 3600 * 1000);
+  const rec = {
+    token: res.token, exp: exp,
+    role: res.role === 'admin' ? 'admin' : 'staff',
+    perms: Array.isArray(res.perms) ? res.perms.filter(function(t){ return TABS_ALL.indexOf(t) >= 0; }) : [],
+    user: res.user || { name: named || '' }
+  };
+  session.token = rec.token; session.exp = rec.exp; session.role = rec.role;
+  session.perms = rec.perms; session.user = rec.user;
+  writeTokenRecord(rec, remember);
+  pendingName = ''; pendingPin = '';
+  const keepUrl = String(url || '');
+  rememberUrl(keepUrl);
+  state = isStaff() ? staffShell() : (loadState() || defaultState());
+  state.settings.syncUrl = keepUrl;
+  rebuildCatLabels();
+  unlockScreen();
+  const who = String((rec.user && rec.user.name) || named || '').trim();
+  const permTxt = session.perms.length ? session.perms.map(function(t){ return TAB_LABEL[t]; }).join(' · ') : '비중·부피';
+  toast((isAdmin() ? '관리자 ' : '직원 ') + (who ? who + ' 님' : '') + '으로 열었습니다' + (isStaff() ? ' · ' + permTxt : ''));
+  silentPullSheet(true);
+}
 
 async function doLogin(){
   if(loggingIn) return;
-  const pinEl = $('#login-pin'), urlEl = $('#login-url'), row = $('#lock-url-row');
+  const nameEl = $('#login-name'), pinEl = $('#login-pin'), urlEl = $('#login-url'), row = $('#lock-url-row');
+  const name = String((nameEl && nameEl.value) || '').trim();
   const pin = String((pinEl && pinEl.value) || '').trim();
-  let url = sheetUrl();
+  let url = sheetUrl() || savedUrl();
   if(row && !row.hidden) url = String((urlEl && urlEl.value) || '').trim();
+  if(!name){ lockMsg('이름을 입력해 주세요.'); if(nameEl) nameEl.focus(); return; }
   if(!url){
-    lockMsg('구글 시트 /exec 주소를 넣어 주세요.');
-    if(urlEl && row && !row.hidden){ try{ urlEl.focus(); }catch(e){} }
+    lockMsg('처음이면 [처음 연결하기 / 시트 주소 입력]을 눌러 구글 시트 주소(/exec)를 먼저 넣어 주세요.');
+    setLockUrlOpen(true);
+    if(urlEl){ try{ urlEl.focus(); }catch(e){} }
     return;
   }
   if(!/^https?:\/\/\S+$/.test(url)){
@@ -2196,38 +2360,100 @@ async function doLogin(){
   }
   if(pin.length < 4){ lockMsg('비밀번호를 4자 이상 입력하세요.'); if(pinEl) pinEl.focus(); return; }
 
-  const urlChanged = url !== sheetUrl();
-  if(urlChanged){ state.settings.syncUrl = url; }
   lockMsg('');
-  lockBusy(true);
+  lockBusy(true, 'login');
   try{
-    const res = await postJson(url, {action:'login', pin:pin});
+    const res = await postJson(url, {action:'login', name:name, pin:pin});
+    if(res && res.ok !== true && res.code === 'pending'){
+      if(pinEl) pinEl.value = '';
+      showPending(name, pin, res.error);
+      return;
+    }
     if(!res || res.ok !== true) throw resError(res);
     const remember = !($('#login-remember') && !$('#login-remember').checked);
-    const exp = Number(res.expiresAt) || (Date.now() + 24 * 3600 * 1000);
-    const rec = {
-      token: res.token, exp: exp,
-      role: res.role === 'admin' ? 'admin' : 'staff',
-      perms: Array.isArray(res.perms) ? res.perms.filter(function(t){ return TABS_ALL.indexOf(t) >= 0; }) : [],
-      user: res.user || null
-    };
-    session.token = rec.token; session.exp = rec.exp; session.role = rec.role;
-    session.perms = rec.perms; session.user = rec.user;
-    if(urlChanged) state.settings.syncUrl = url;
-    writeTokenRecord(rec, remember);
     if(pinEl) pinEl.value = '';
-    const keepUrl = String(url || '');
-    state = isStaff() ? staffShell() : (loadState() || defaultState());
-    state.settings.syncUrl = keepUrl;
-    rebuildCatLabels();
-    unlockScreen();
-    toast(isAdmin() ? '관리자로 열었습니다' : ('직원으로 열었습니다 · ' + (session.perms.length ? session.perms.map(function(t){ return TAB_LABEL[t]; }).join(' · ') : '비중·부피')));
-    silentPullSheet(true);
+    finishLogin(res, url, remember, name);
   }catch(err){
     lockMsg(loginFailText(err));
     if(pinEl) pinEl.value = '';
     if(navigator.vibrate) navigator.vibrate(60);
     try{ if(pinEl) pinEl.focus(); }catch(e){}
+  }finally{
+    lockBusy(false);
+  }
+}
+
+/* 회원가입 신청 — 승인 전에는 서버에도 '대기'로만 저장된다 */
+async function doJoin(){
+  if(loggingIn) return;
+  const nameEl = $('#join-name'), p1El = $('#join-pin'), p2El = $('#join-pin2');
+  const name = String((nameEl && nameEl.value) || '').trim();
+  const p1 = String((p1El && p1El.value) || '').trim();
+  const p2 = String((p2El && p2El.value) || '').trim();
+  joinMsg('');
+  if(!name){ joinMsg('이름을 입력해 주세요.'); if(nameEl) nameEl.focus(); return; }
+  if(name.length > 20){ joinMsg('이름은 20자까지 입력할 수 있습니다.'); return; }
+  if(p1.length < 4){ joinMsg('비밀번호를 4자 이상으로 정해 주세요.'); if(p1El) p1El.focus(); return; }
+  if(p1 !== p2){ joinMsg('비밀번호 확인이 서로 다릅니다.'); if(p2El) p2El.focus(); return; }
+
+  const urlEl = $('#login-url'), row = $('#lock-url-row');
+  let url = sheetUrl() || savedUrl();
+  if(row && !row.hidden) url = String((urlEl && urlEl.value) || '').trim();
+  if(!url){
+    joinMsg('관리자에게 구글 시트 주소(/exec)를 받아 [처음 연결하기 / 시트 주소 입력]에 먼저 넣어 주세요.');
+    setLockUrlOpen(true);
+    return;
+  }
+
+  lockBusy(true, 'join');
+  try{
+    const res = await postJson(url, {action:'join', name:name, pin:p1});
+    if(!res || res.ok !== true) throw resError(res);
+    rememberUrl(url);
+    if(p1El) p1El.value = '';
+    if(p2El) p2El.value = '';
+    showPending(name, p1, res.message || '관리자 승인 대기 중입니다');
+  }catch(err){
+    joinMsg(joinFailText(err));
+  }finally{
+    lockBusy(false);
+  }
+}
+
+/* 승인 대기 화면 — 관리자가 승인하면 [다시 확인]으로 들어온다 */
+function showPending(name, pin, msg){
+  pendingName = String(name || '').trim();
+  pendingPin = String(pin || '');
+  const nm = $('#pending-name'); if(nm) nm.textContent = pendingName;
+  const m = $('#pending-msg'); if(m) m.textContent = msg || '관리자 승인 대기 중입니다';
+  setLockView('pending');
+  lockMsg('');
+  joinMsg('');
+}
+async function pendingCheck(){
+  if(loggingIn) return;
+  const url = sheetUrl() || savedUrl();
+  if(!url){
+    setLockView('login');
+    lockMsg('구글 시트 주소가 없습니다. [처음 연결하기 / 시트 주소 입력]을 눌러 주세요.');
+    setLockUrlOpen(true);
+    return;
+  }
+  if(!pendingName || !pendingPin){ setLockView('login'); return; }
+  lockBusy(true, 'pending');
+  try{
+    const res = await postJson(url, {action:'login', name:pendingName, pin:pendingPin});
+    if(res && res.ok !== true && res.code === 'pending'){
+      const m = $('#pending-msg');
+      if(m) m.textContent = res.error || '아직 관리자 승인 대기 중입니다';
+      toast('아직 관리자 승인 대기 중입니다', true);
+      return;
+    }
+    if(!res || res.ok !== true) throw resError(res);
+    finishLogin(res, url, true, pendingName);
+  }catch(err){
+    setLockView('login');
+    lockMsg(loginFailText(err));
   }finally{
     lockBusy(false);
   }
@@ -2243,10 +2469,11 @@ function doLock(){
   syncBusy = false; syncAutoMute = false;
   if(tok){ try{ postJson(sheetUrl(), {action:'logout', token:tok}).catch(function(){}); }catch(e){} }
   document.body.classList.remove('role-staff', 'no-mat');
+  pendingName = ''; pendingPin = '';
   state = defaultState();
   state.settings.syncUrl = keepUrl;
   try{ renderAll(); }catch(e){ /* 잠금 화면에서는 그려 봐야 보이지 않는다 */ }
-  showLock('잠갔습니다. 비밀번호를 다시 입력하세요.', true);
+  showLock('잠갔습니다. 이름과 비밀번호를 다시 입력하세요.', true);
 }
 
 /* 서버가 '세션 만료'라고 했을 때만 잠그고, 연결이 끊긴 경우는 화면을 그대로 둔다 */
@@ -2259,7 +2486,7 @@ function authFail(err){
   state = defaultState();
   state.settings.syncUrl = keepUrl;
   try{ renderAll(); }catch(e){}
-  showLock('로그인이 만료되었습니다. 비밀번호를 다시 입력해 주세요.', true);
+  showLock('로그인이 만료되었습니다. 이름과 비밀번호를 다시 입력해 주세요.', true);
   return true;
 }
 
@@ -2318,8 +2545,11 @@ function applySheetData(rawData, savedAt){
 
 /* =========================================================
    2-1b. 👥 직원 계정 · 권한 관리 (관리자만)
+   · 이름이 곧 로그인 아이디 — 같은 이름은 하나만 쓸 수 있다.
+   · [회원가입] 신청은 status:'pending' 으로 저장되고, 관리자가 [승인]해야 들어온다.
    ========================================================= */
-const usersDraft = {list:[], newPerms:['gravity'], note:''};
+const usersDraft = {list:[], newPerms:['gravity'], pendingPerms:{}, note:''};
+const USER_STATUS = {pending:'가입 신청', active:'직원', rejected:'거절됨', revoked:'승인 취소'};
 function usersIsOpen(){ const b = $('#users-back'); return !!(b && !b.hidden); }
 function userPermsHTML(uid, perms, act){
   return TABS_ALL.map(function(t){
@@ -2327,24 +2557,62 @@ function userPermsHTML(uid, perms, act){
     return '<button type="button" class="u-tab' + (on ? ' on' : '') + '" data-act="' + act + '" data-uid="' + escAttr(uid || '') + '" data-perm="' + t + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + TAB_LABEL[t] + '</button>';
   }).join('');
 }
+function mapUsers(list){
+  return (list || []).map(function(u){
+    return {id:u.id, name:u.name, perms:(u.perms || []).slice(), status: u.status || (u.active === false ? 'revoked' : 'active')};
+  });
+}
+function pendingRowHTML(u){
+  let perms = usersDraft.pendingPerms[u.id];
+  if(!perms){ perms = (u.perms && u.perms.length) ? u.perms.slice() : ['gravity']; usersDraft.pendingPerms[u.id] = perms; }
+  return '<div class="u-row pending" data-prow="' + escAttr(u.id) + '">'
+    + '<div class="u-top"><b class="u-pname">' + esc(u.name) + '</b><span class="u-badge pending">가입 신청</span></div>'
+    + '<div class="u-tabs">' + userPermsHTML(u.id, perms, 'u-pperm') + '</div>'
+    + '<div class="u-btns">'
+    +   '<button type="button" class="btn primary" data-act="u-approve" data-uid="' + escAttr(u.id) + '">승인</button>'
+    +   '<button type="button" class="btn ghost" data-act="u-reject" data-uid="' + escAttr(u.id) + '">거절</button>'
+    + '</div></div>';
+}
+function userRowHTML(u){
+  const st = u.status || 'active';
+  const badge = st === 'active' ? '<span class="u-badge ok">직원</span>'
+    : st === 'pending' ? '<span class="u-badge pending">가입 신청</span>'
+    : st === 'rejected' ? '<span class="u-badge off">거절됨</span>'
+    : '<span class="u-badge off">승인 취소</span>';
+  const toggle = st === 'active'
+    ? '<button type="button" class="btn ghost" data-act="u-revoke" data-uid="' + escAttr(u.id) + '">승인 취소</button>'
+    : '<button type="button" class="btn primary" data-act="u-approve" data-uid="' + escAttr(u.id) + '">다시 승인</button>';
+  return '<div class="u-row" data-row="' + escAttr(u.id) + '">'
+    + '<div class="u-top"><input class="input u-name-input" data-uid="' + escAttr(u.id) + '" type="text" maxlength="20" value="' + escAttr(u.name) + '" aria-label="직원 이름">' + badge + '</div>'
+    + '<div class="u-tabs">' + userPermsHTML(u.id, u.perms, 'u-perm') + '</div>'
+    + '<div class="u-btns">'
+    +   '<input class="u-pw" type="password" maxlength="40" placeholder="새 비밀번호 (바꿀 때만)" autocomplete="new-password" aria-label="새 비밀번호">'
+    +   '<button type="button" class="btn primary" data-act="u-save" data-uid="' + escAttr(u.id) + '">저장</button>'
+    +   toggle
+    +   '<button type="button" class="btn ghost" data-act="u-del" data-uid="' + escAttr(u.id) + '">삭제</button>'
+    + '</div></div>';
+}
 function renderUsers(){
-  const box = $('#users-list');
+  const box = $('#users-list'), pbox = $('#u-pending-list'), cnt = $('#u-pending-count');
   if(!box) return;
-  const rows = usersDraft.list.map(function(u){
-    return '<div class="u-row" data-row="' + escAttr(u.id) + '">'
-      + '<div class="u-top"><input class="input u-name-input" data-uid="' + escAttr(u.id) + '" type="text" maxlength="20" value="' + escAttr(u.name) + '" aria-label="직원 이름"><span class="u-badge">직원</span></div>'
-      + '<div class="u-tabs">' + userPermsHTML(u.id, u.perms, 'u-perm') + '</div>'
-      + '<div class="u-btns">'
-      +   '<input class="u-pw" type="password" maxlength="40" placeholder="새 비밀번호 (바꿀 때만)" autocomplete="new-password" aria-label="새 비밀번호">'
-      +   '<button type="button" class="btn primary" data-act="u-save" data-uid="' + escAttr(u.id) + '">저장</button>'
-      +   '<button type="button" class="btn ghost" data-act="u-del" data-uid="' + escAttr(u.id) + '">삭제</button>'
-      + '</div></div>';
-  }).join('');
-  box.innerHTML = rows || '<p class="u-empty">아직 직원 계정이 없습니다. 아래에 이름과 비밀번호를 넣어 추가하세요.</p>';
+  const pending = usersDraft.list.filter(function(u){ return (u.status || 'active') === 'pending'; });
+  const others = usersDraft.list.filter(function(u){ return (u.status || 'active') !== 'pending'; });
+  if(cnt) cnt.textContent = pending.length + '명';
+  if(pbox){
+    pbox.innerHTML = pending.map(pendingRowHTML).join('')
+      || '<p class="u-empty">가입 신청이 없습니다. 직원이 [회원가입]으로 신청하면 여기에 뜹니다.</p>';
+  }
+  box.innerHTML = others.map(userRowHTML).join('')
+    || '<p class="u-empty">아직 직원 계정이 없습니다. 아래에 이름과 비밀번호를 넣어 추가하거나, 직원이 [회원가입]으로 신청하게 하세요.</p>';
   const np = $('#u-new-perms');
   if(np) np.innerHTML = userPermsHTML('', usersDraft.newPerms, 'u-newperm');
   const note = $('#users-note');
   if(note){ note.hidden = !usersDraft.note; note.textContent = usersDraft.note || ''; }
+}
+function usersApply(res){
+  usersDraft.list = mapUsers(res.users);
+  (res.users || []).forEach(function(u){ if(u.status === 'pending' && !usersDraft.pendingPerms[u.id]) usersDraft.pendingPerms[u.id] = (u.perms && u.perms.length) ? u.perms.slice() : ['gravity']; });
+  renderUsers();
 }
 function addUserFromForm(){
   const nameEl = $('#u-name'), pwEl = $('#u-pw');
@@ -2356,11 +2624,11 @@ function addUserFromForm(){
   usersDraft.note = '저장 중…'; renderUsers();
   sheetApi('saveUser', {user:{name:name, pw:pw, perms:usersDraft.newPerms.slice()}}, 'POST').then(function(res){
     if(!res || res.ok !== true) throw resError(res);
-    usersDraft.list = (res.users || []).map(function(u){ return {id:u.id, name:u.name, perms:(u.perms || []).slice()}; });
+    usersApply(res);
     usersDraft.newPerms = ['gravity'];
     if(nameEl) nameEl.value = '';
     if(pwEl) pwEl.value = '';
-    usersDraft.note = '계정을 저장했습니다. 이 비밀번호로 직원이 로그인할 수 있습니다.';
+    usersDraft.note = '계정을 만들었습니다. 이 이름·비밀번호로 직원이 바로 로그인할 수 있습니다.';
     renderUsers();
   }).catch(function(err){
     if(authFail(err)) return;
@@ -2381,23 +2649,77 @@ function saveUserRow(uid){
   usersDraft.note = '저장 중…'; renderUsers();
   sheetApi('saveUser', {user:body}, 'POST').then(function(res){
     if(!res || res.ok !== true) throw resError(res);
-    usersDraft.list = (res.users || []).map(function(x){ return {id:x.id, name:x.name, perms:(x.perms || []).slice()}; });
+    usersApply(res);
     usersDraft.note = '저장했습니다.';
-    renderUsers();
   }).catch(function(err){
     if(authFail(err)) return;
     usersDraft.note = '저장하지 못했습니다: ' + sheetErrMsg(err);
     renderUsers();
   });
 }
+/* 가입 승인 — 체크한 탭(기본 비중·부피)으로 연다 */
+function approveUserRow(uid){
+  const u = usersDraft.list.filter(function(x){ return x.id === uid; })[0];
+  if(!u) return;
+  const perms = (usersDraft.pendingPerms[uid] || u.perms || ['gravity']).slice();
+  if(!perms.length){ usersDraft.note = '승인하려면 탭을 하나 이상 골라 주세요.'; renderUsers(); return; }
+  usersDraft.note = '승인하는 중…'; renderUsers();
+  sheetApi('approveUser', {id:uid, perms:perms}, 'POST').then(function(res){
+    if(!res || res.ok !== true) throw resError(res);
+    delete usersDraft.pendingPerms[uid];
+    usersApply(res);
+    usersDraft.note = '‘' + u.name + '’ 님을 승인했습니다. 이제 그 이름·비밀번호로 로그인할 수 있습니다.';
+    renderUsers();
+  }).catch(function(err){
+    if(authFail(err)) return;
+    usersDraft.note = '승인하지 못했습니다: ' + sheetErrMsg(err);
+    renderUsers();
+  });
+}
+function rejectUserRow(uid){
+  const u = usersDraft.list.filter(function(x){ return x.id === uid; })[0];
+  if(!u) return;
+  askConfirm({title:'가입 신청 거절', message:'‘' + u.name + '’ 님의 가입 신청을 거절할까요?\n거절해도 그 이름으로 다시 신청할 수 있습니다.', okText:'거절', danger:true}, function(){
+    usersDraft.note = '거절하는 중…'; renderUsers();
+    sheetApi('rejectUser', {id:uid}, 'POST').then(function(res){
+      if(!res || res.ok !== true) throw resError(res);
+      delete usersDraft.pendingPerms[uid];
+      usersApply(res);
+      usersDraft.note = '‘' + u.name + '’ 님의 가입 신청을 거절했습니다.';
+      renderUsers();
+    }).catch(function(err){
+      if(authFail(err)) return;
+      usersDraft.note = '거절하지 못했습니다: ' + sheetErrMsg(err);
+      renderUsers();
+    });
+  });
+}
+function revokeUserRow(uid){
+  const u = usersDraft.list.filter(function(x){ return x.id === uid; })[0];
+  if(!u) return;
+  askConfirm({title:'승인 취소', message:'‘' + u.name + '’ 님의 승인을 취소할까요?\n지금 열려 있는 화면도 다음 동기화에 잠깁니다. 계정은 남아 있어 [다시 승인]할 수 있습니다.', okText:'승인 취소', danger:true}, function(){
+    usersDraft.note = '승인을 취소하는 중…'; renderUsers();
+    sheetApi('revokeUser', {id:uid}, 'POST').then(function(res){
+      if(!res || res.ok !== true) throw resError(res);
+      usersApply(res);
+      usersDraft.note = '‘' + u.name + '’ 님의 승인을 취소했습니다.';
+      renderUsers();
+    }).catch(function(err){
+      if(authFail(err)) return;
+      usersDraft.note = '승인을 취소하지 못했습니다: ' + sheetErrMsg(err);
+      renderUsers();
+    });
+  });
+}
 function deleteUserRow(uid){
   const u = usersDraft.list.filter(function(x){ return x.id === uid; })[0];
   if(!u) return;
-  askConfirm({title:'직원 계정 삭제', message:'‘' + u.name + '’ 계정을 지울까요?\n이 비밀번호로는 더 이상 로그인할 수 없습니다.', okText:'삭제', danger:true}, function(){
+  askConfirm({title:'직원 계정 삭제', message:'‘' + u.name + '’ 계정을 지울까요?\n이 이름·비밀번호로는 더 이상 로그인할 수 없습니다.', okText:'삭제', danger:true}, function(){
     usersDraft.note = '지우는 중…'; renderUsers();
     sheetApi('deleteUser', {id:uid}, 'POST').then(function(res){
       if(!res || res.ok !== true) throw resError(res);
-      usersDraft.list = (res.users || []).map(function(x){ return {id:x.id, name:x.name, perms:(x.perms || []).slice()}; });
+      delete usersDraft.pendingPerms[uid];
+      usersApply(res);
       usersDraft.note = '계정을 지웠습니다.';
       renderUsers();
     }).catch(function(err){
@@ -2409,7 +2731,7 @@ function deleteUserRow(uid){
 }
 function openUsers(){
   if(!isAdmin()){ toast('관리자만 열 수 있습니다.'); return; }
-  usersDraft.list = []; usersDraft.newPerms = ['gravity']; usersDraft.note = '';
+  usersDraft.list = []; usersDraft.newPerms = ['gravity']; usersDraft.pendingPerms = {}; usersDraft.note = '';
   renderUsers();
   const back = $('#users-back');
   if(back) back.hidden = false;
@@ -2417,7 +2739,8 @@ function openUsers(){
   usersDraft.note = '계정을 불러오는 중…'; renderUsers();
   sheetApi('listUsers', {}, 'POST').then(function(res){
     if(!res || res.ok !== true) throw resError(res);
-    usersDraft.list = (res.users || []).map(function(x){ return {id:x.id, name:x.name, perms:(x.perms || []).slice()}; });
+    usersDraft.list = mapUsers(res.users);
+    (res.users || []).forEach(function(u){ if(u.status === 'pending') usersDraft.pendingPerms[u.id] = (u.perms && u.perms.length) ? u.perms.slice() : ['gravity']; });
     usersDraft.note = '';
     renderUsers();
   }).catch(function(err){
@@ -2445,6 +2768,14 @@ var sheetFailed = false;       /* 이번 화면에서 마지막 전송이 실패
 var sheetFailMsg = '';
 
 function sheetUrl(){ return String((state.settings && state.settings.syncUrl) || '').trim(); }
+/* 로그인 화면에서 넣은 주소는 원가 자료(state)를 건드리지 않고 따로도 보관한다 — 회원가입 뒤에도 다시 쓸 수 있게 */
+const URL_KEY = 'tgd_cost_url_v1';
+function rememberUrl(url){
+  const u = String(url || '').trim();
+  try{ if(u) localStorage.setItem(URL_KEY, u); else localStorage.removeItem(URL_KEY); }catch(e){}
+  try{ if(state && state.settings) state.settings.syncUrl = u; }catch(e){}
+}
+function savedUrl(){ try{ return String(localStorage.getItem(URL_KEY) || '').trim(); }catch(e){ return ''; } }
 function sheetReady(){ return !!sheetUrl(); }
 /* 상태 세 가지 — 로컬 저장 / 시트 연동됨 / 시트 미전송 */
 function sheetState(){
@@ -2580,6 +2911,7 @@ function saveSheetUrl(){
     return;
   }
   state.settings.syncUrl = val;
+  rememberUrl(val);
   if(!val) state.settings.lastSheetSync = '';
   syncAutoMute = true; save(); syncAutoMute = false;
   sheetFailed = false; sheetFailMsg = '';
@@ -4040,13 +4372,35 @@ document.addEventListener('click', function(e){
     case 'lock':
       doLock();
       break;
-    case 'lock-url-change': {
+    case 'lock-tab': {
+      setLockView(actEl.dataset.v);
+      if(actEl.dataset.v === 'login'){ const n = $('#login-name'); if(n){ try{ n.focus(); }catch(e){} } }
+      if(actEl.dataset.v === 'join'){ const n = $('#join-name'); if(n){ try{ n.focus(); }catch(e){} } }
+      break;
+    }
+    case 'lock-url-toggle': {
       const row = $('#lock-url-row');
-      if(row) row.hidden = false;
+      const open = !!(row && row.hidden);
+      setLockUrlOpen(open);
+      if(open){ const inp = $('#login-url'); if(inp){ try{ inp.focus(); inp.select(); }catch(e){} } }
+      break;
+    }
+    case 'lock-url-change': {
+      setLockUrlOpen(true);
       const inp = $('#login-url');
       if(inp){ try{ inp.focus(); inp.select(); }catch(e){} }
       break;
     }
+    case 'pending-check':
+      pendingCheck();
+      break;
+    case 'pending-back':
+      pendingName = ''; pendingPin = '';
+      setLockView('login');
+      setLockUrlOpen(false);
+      lockMsg('');
+      setTimeout(function(){ const n = $('#login-name'); if(n){ try{ n.focus(); }catch(e){} } }, 30);
+      break;
     case 'users-open':
       openUsers();
       break;
@@ -4062,6 +4416,26 @@ document.addEventListener('click', function(e){
     case 'u-del':
       deleteUserRow(actEl.dataset.uid);
       break;
+    case 'u-approve':
+      approveUserRow(actEl.dataset.uid);
+      break;
+    case 'u-reject':
+      rejectUserRow(actEl.dataset.uid);
+      break;
+    case 'u-revoke':
+      revokeUserRow(actEl.dataset.uid);
+      break;
+    case 'u-pperm': {
+      const uid = actEl.dataset.uid, t = actEl.dataset.perm;
+      let perms = (usersDraft.pendingPerms[uid] || ['gravity']).slice();
+      const i = perms.indexOf(t);
+      if(i >= 0) perms.splice(i, 1); else perms.push(t);
+      usersDraft.pendingPerms[uid] = TABS_ALL.filter(function(x){ return perms.indexOf(x) >= 0; });
+      const on = usersDraft.pendingPerms[uid].indexOf(t) >= 0;
+      actEl.classList.toggle('on', on);
+      actEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+      break;
+    }
     case 'u-perm': {
       const u = usersDraft.list.filter(function(x){ return x.id === actEl.dataset.uid; })[0];
       if(!u) break;
@@ -4433,7 +4807,8 @@ $('#restore-file').addEventListener('change', function(e){
 });
 
 /* 잠금 화면 — 비밀번호 넣고 로그인 (POST로만 보낸다: 주소창·기록에 비밀번호가 남지 않게) */
-$('#lock-form').addEventListener('submit', function(e){ e.preventDefault(); doLogin(); });
+$('#lock-form').addEventListener('submit', function(e){ e.preventDefault(); if(lockView === 'login') doLogin(); });
+$('#join-form').addEventListener('submit', function(e){ e.preventDefault(); if(lockView === 'join') doJoin(); });
 $('#users-back').addEventListener('click', function(e){ if(e.target === this) closeUsers(); });
 
 /* 확인 모달 — 확인/추가 선택지/취소/바깥 누르기/Esc */
