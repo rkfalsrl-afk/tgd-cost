@@ -316,6 +316,39 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .menu-chip .mc-name{font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap}
 .menu-chip .mc-cost{font-size:11.5px;font-weight:700;color:var(--muted)}
 .menu-chip.on .mc-cost{color:var(--blue-dark)}
+.menu-chip .mc-su{font-size:10.5px;font-weight:800;color:var(--blue-dark);opacity:.8}
+.menu-chip.on .mc-su{opacity:1}
+/* ========== 판매 단위 (1개 · 3P · 4구 · 5입 · 1박스(24입) · 직접 추가) ========== */
+.su-box{margin-top:2px;margin-bottom:16px;padding:12px 13px 11px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--soft-2)}
+.su-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.su-title{font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.su-head .hint{flex:1 1 190px;min-width:0}
+.su-chips{gap:6px}
+.su-chips .chip{min-height:32px;padding:0 11px;font-size:12px;font-weight:800}
+.su-n{font-size:10.5px;font-weight:800;opacity:.62;margin-left:4px}
+.su-chips .chip.on .su-n{opacity:.88}
+.su-add{border-style:dashed;color:var(--blue);background:#fff}
+.su-add:hover{background:var(--blue-50);color:var(--blue-dark)}
+.su-sum{margin-top:10px;font-size:12.5px;font-weight:800;color:var(--navy);line-height:1.45}
+.su-sum em{font-style:normal;font-weight:700;color:var(--muted);margin-left:7px}
+.su-auto-note{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.su-sum .su-warn{color:var(--warn)}
+/* 판매 단위 관리 창 */
+.su-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.su-row:last-child{border-bottom:0}
+.su-row .su-row-name{flex:1 1 auto;min-width:0}
+.su-row .su-row-cnt{flex:0 0 92px;display:flex;align-items:center;gap:4px}
+.su-row .su-row-cnt input{text-align:right}
+.su-row .su-row-cnt em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.su-row .su-fixed{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--muted-2);padding:0 6px}
+.su-empty{padding:10px 0;font-size:12.5px;color:var(--muted)}
+.su-add-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.su-add-row input[type=text]{flex:1 1 auto;min-width:0}
+.su-add-row input[type=number]{flex:0 0 84px;text-align:right}
+@media(max-width:520px){
+  .su-row{flex-wrap:wrap}
+  .su-row .su-row-cnt{flex:0 0 84px}
+}
 .menu-chip.add{border-style:dashed;color:var(--blue);font-weight:800;font-size:13.5px;flex-direction:row;gap:5px;justify-content:center;align-items:center;min-width:104px;background:var(--soft-2)}
 .menu-chip.add:hover{background:var(--blue-50)}
 
@@ -390,6 +423,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .kpi b[data-level=warn]{color:var(--warn)}
 .kpi b[data-level=bad]{color:var(--bad)}
 .batch-line{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.su-note{font-size:11.5px;font-weight:700;color:var(--blue-dark);margin-top:4px;line-height:1.5}
+.su-note[hidden]{display:none !important}
 .batch-line b{color:var(--ink-2);font-weight:800}
 .target{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
 .target-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
@@ -1107,17 +1142,18 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
 
       <aside class="card result-card" aria-live="polite">
         <div class="result-head">
-          <span class="eyebrow">1개 기준</span>
+          <span class="eyebrow" id="res-basis">1개 기준</span>
           <h3 id="res-menu-name">—</h3>
         </div>
         <div class="hero">
-          <div class="hero-main"><span>1개 원가</span><strong id="res-unit-cost">—</strong></div>
+          <div class="hero-main"><span id="res-unit-label">1개 원가</span><strong id="res-unit-cost">—</strong></div>
           <div class="kpis">
             <div class="kpi"><span>원가율</span><b id="res-cost-rate">—</b></div>
-            <div class="kpi"><span>1개 마진</span><b id="res-unit-margin">—</b></div>
+            <div class="kpi"><span id="res-margin-label">1개 마진</span><b id="res-unit-margin">—</b></div>
           </div>
         </div>
         <p class="batch-line">1회 생산 <b id="res-batch-qty">—</b> · 총 원가 <b id="res-batch-cost">—</b> · 총 마진 <b id="res-batch-margin">—</b></p>
+        <p class="su-note" id="res-su-note"></p>
 
         <div class="target">
           <div class="target-head"><span>목표 마진율</span><span class="sub">판매가 대비</span></div>
@@ -1146,7 +1182,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
       <div class="card-head">
         <div>
           <h3><svg class="ico ico-head" aria-hidden="true"><use href="#i-truck"/></svg>매장 vs 배달앱, 실제로 남는 돈</h3>
-          <p class="sub" id="dv-sub">부가세·중개수수료·결제수수료·점주부담 배달비를 빼고 1개당 순이익을 비교합니다.</p>
+          <p class="sub" id="dv-sub">부가세·중개수수료·결제수수료·점주부담 배달비를 빼고 실제로 남는 돈을 비교합니다.</p>
         </div>
         <div class="chips" id="vat-chips">
           <button class="chip" data-vat="incl">부가세 포함 10%</button>
@@ -1332,7 +1368,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
       </div>
 
       <div class="bep-results">
-        <div class="bep-card"><span>1개 공헌이익</span><b id="bep-contrib">—</b><small>판매가(부가세 제외) − 원가</small></div>
+        <div class="bep-card"><span id="bep-contrib-label">1개 공헌이익</span><b id="bep-contrib">—</b><small>판매가(부가세 제외) − 원가</small></div>
         <div class="bep-card highlight"><span>월 손익분기 판매량</span><b id="bep-monthly">—</b><small>이만큼 팔면 본전</small></div>
         <div class="bep-card highlight"><span>하루 판매량</span><b id="bep-daily">—</b><small id="bep-daily-sub">영업일 기준</small></div>
         <div class="bep-card"><span>월 필요 매출</span><b id="bep-revenue">—</b><small>판매가 기준</small></div>
@@ -1689,6 +1725,29 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
 </div>
 
 
+<!-- 판매 단위 관리 모달 — 기본 5개 + 직접 더한 단위의 이름·수량 수정·삭제 (자체 HTML, window.confirm 미사용) -->
+<div class="modal-back" id="su-back" hidden>
+  <div class="modal kind-modal" id="su-modal" role="dialog" aria-modal="true" aria-labelledby="su-title">
+    <div class="cat-modal-head">
+      <h3 id="su-title">판매 단위 관리</h3>
+      <button type="button" class="icon-btn" data-act="su-close" aria-label="판매 단위 관리 닫기" title="닫기"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="cat-modal-desc">실제로 파는 단위를 넣어 두면 버튼 한 번으로 원가·판매가·마진·인쇄가 그 단위 기준으로 계산됩니다. 기본 5개는 늘 있고, 직접 더한 단위만 이름·수량을 고치거나 지울 수 있습니다.</p>
+    <div class="kind-list" id="su-list"></div>
+    <p class="cat-min-note" id="su-note" hidden></p>
+    <div class="cat-add">
+      <h4>새 판매 단위 추가</h4>
+      <div class="su-add-row">
+        <input id="su-new-name" class="input" type="text" maxlength="12" placeholder="예: 12개입" aria-label="새 판매 단위 이름" autocomplete="off">
+        <input id="su-new-count" class="input" type="number" min="1" step="1" inputmode="numeric" placeholder="12" aria-label="한 단위에 들어가는 개수">
+        <em style="font-style:normal;font-size:12px;font-weight:700;color:var(--muted)">개</em>
+        <button type="button" class="btn primary small" id="su-add-btn" data-act="su-add">추가</button>
+      </div>
+      <p class="hint">예: 이름 ‘12개입’, 수량 ‘12’ → 1박스에 12개가 들어가는 묶음으로 원가를 냅니다.</p>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 (function(){
@@ -1725,6 +1784,79 @@ const CAT_ICON_MAP = {};
 CAT_ICONS.forEach(c => { CAT_ICON_MAP[c.id] = c; });
 const CAT_MAX = 12;   /* 분류는 12개까지 — 필터 줄이 너무 길어지지 않게 */
 function defaultCategories(){ return DEFAULT_CATS.map(c => ({id:c.id, name:c.name, icon:c.icon})); }
+/* =========================================================
+   판매 단위 (2026-12-08)
+   · 1회 생산 수량(낱개)은 그대로 두고, 실제로 파는 단위로 원가·판매가·마진을 본다.
+   · 기본 5가지(1개 · 3P · 4구 · 5입 · 1박스(24입))는 늘 있고, 직접 더하면 목록에 남는다.
+   · 목록은 settings.sellUnits 에 저장한다(구글 시트에도 함께 남는 자리).
+   ========================================================= */
+const DEFAULT_SELL_UNITS = [
+  {id:'su_ea',  name:'1개',         count:1},
+  {id:'su_3p',  name:'3P',          count:3},
+  {id:'su_4gu', name:'4구',         count:4},
+  {id:'su_5ip', name:'5입',         count:5},
+  {id:'su_box', name:'1박스(24입)', count:24}
+];
+const SU_DEFAULT_IDS = DEFAULT_SELL_UNITS.map(function(u){ return u.id; });
+const SU_MAX = 12;   /* 판매 단위는 12개까지 */
+function defaultSellUnits(){
+  return DEFAULT_SELL_UNITS.map(function(u){ return {id:u.id, name:u.name, count:u.count, fixed:true}; });
+}
+/* 저장된 목록 정리 — 기본 5개는 늘 앞에 두고, 직접 더한 것만 뒤에 붙인다 */
+function normalizeSellUnits(raw){
+  const out = defaultSellUnits(), seen = {};
+  out.forEach(function(u){ seen[u.id] = true; });
+  (Array.isArray(raw) ? raw : []).forEach(function(u){
+    if(!u || typeof u !== 'object' || u.fixed) return;
+    if(out.length >= SU_MAX) return;
+    const name = String(u.name == null ? '' : u.name).trim().slice(0, 12);
+    const count = Math.round(num(u.count) * 100) / 100;
+    if(!name || !(count > 0)) return;
+    if(SU_DEFAULT_IDS.indexOf(String(u.id || '')) >= 0) return;   /* 기본 단위는 고칠 수 없다 */
+    let id = String(u.id == null ? '' : u.id).replace(/[^\w-]/g, '');
+    if(!id || seen[id]) id = uid('su_');
+    seen[id] = true;
+    out.push({id:id, name:name, count:count, fixed:false});
+  });
+  return out;
+}
+/* 판매 단위 목록 — 없으면 기본값으로 채운다 */
+function sellUnits(){
+  if(!state || !state.settings) return defaultSellUnits();
+  if(!Array.isArray(state.settings.sellUnits) || !state.settings.sellUnits.length){
+    state.settings.sellUnits = defaultSellUnits();
+  }
+  state.sellUnits = state.settings.sellUnits;   /* 부를 때마다 같은 목록을 가리키게 */
+  return state.settings.sellUnits;
+}
+function sellUnitById(id){
+  const list = sellUnits();
+  for(let i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; }
+  return null;
+}
+/* 판매 단위의 이름 — 화면·인쇄에 그대로 쓴다 */
+function suLabel(su){ return (su && su.name) ? su.name : '1개'; }
+/* 버튼에 붙는 수량 표기 — 예: 24개 */
+function suCountTxt(su){ return fmt(num(su && su.count) || 1) + '개'; }
+/* 메뉴의 판매 단위 — 저장된 값이 없을 때는 이름·수량으로 알맞게 골라 둔다 */
+function guessSellUnit(menu){
+  const nm = String((menu && menu.name) || '').toLowerCase();
+  if(/4구/.test(nm))       return {id:'su_4gu', name:'4구', count:4};
+  if(/3p/.test(nm))        return {id:'su_ea',  name:'1개', count:1};        /* 3P는 3개입 한 팩 = 1개 단위 */
+  if(/이커머스/.test(nm))  return {id:'su_5ip', name:'5입', count:5};
+  if(/전병/.test(nm))      return {id:'su_box', name:'1박스(24입)', count:24};
+  return {id:'su_ea', name:'1개', count:1};
+}
+function menuSellUnit(menu){
+  const su = menu && menu.sellUnit;
+  if(su && num(su.count) > 0) return {id:String(su.id || ''), name:String(su.name || '1개').slice(0, 12), count:num(su.count)};
+  return guessSellUnit(menu);
+}
+/* 메뉴에 판매 단위를 기억시킨다 — 처음 누른 단위는 그 메뉴에만 남는다 */
+function setMenuSellUnit(menu, su){
+  if(!menu || !su) return;
+  menu.sellUnit = {id:String(su.id || ''), name:String(su.name || '1개').slice(0, 12), count:Math.round(num(su.count) * 100) / 100};
+}
 const CAT_LABEL = {};
 function rebuildCatLabels(cats){
   Object.keys(CAT_LABEL).forEach(k => { delete CAT_LABEL[k]; });
@@ -1810,6 +1942,12 @@ function fmt(n, digits){
   return Number(num(n)).toLocaleString('ko-KR', {minimumFractionDigits:0, maximumFractionDigits:d});
 }
 function fmtW(n){ return fmt(n) + '원'; }
+/* 개수를 소수점 없이 어색하지 않게 — 144.2 · 41.7 · 0.04 */
+function fmtUnits(v){
+  const n = num(v);
+  if(!(n > 0)) return '0';
+  return fmt(n, n >= 10 ? 1 : 2);
+}
 function fmt2(n){
   const v = num(n);
   if(v === 0) return '0';
@@ -1963,6 +2101,8 @@ function defaultState(){
       broker: 12.5,
       pay: 3,
       fee: 2500,
+      /* 판매 단위 목록 — 기본 5개로 시작하고 직접 더한 단위가 여기에 쌓인다 */
+      sellUnits: defaultSellUnits(),
       /* 구글 시트 실시간 연동 — 주소는 페이지에 넣지 않는다. 로그인 화면에서 넣은 값이 이 기기에만 남는다 */
       syncUrl: '',
       syncAuto: true,
@@ -2011,6 +2151,9 @@ function normalize(s){
   rebuildCatLabels(s.categories);
   s.settings = Object.assign({}, def.settings, s.settings || {});
   s.settings.bep = Object.assign({}, def.settings.bep, (s.settings || {}).bep || {});
+  /* 판매 단위 목록 — 기본 5개 + 직접 더한 단위. 목록에서 빠진 단위를 쓰던 메뉴는 이름·수량을 그대로 지킨다 */
+  s.settings.sellUnits = normalizeSellUnits(s.settings.sellUnits);
+  s.sellUnits = s.settings.sellUnits;
   s.v = 1;
   s.materials = s.materials.filter(m => m && m.id && m.name != null).map(m => ({
     id:String(m.id),
@@ -2029,6 +2172,16 @@ function normalize(s){
     batchQty: num(m.batchQty),
     price: num(m.price),
     dvPrice: (m.dvPrice == null ? null : num(m.dvPrice)),
+    /* 판매 단위 — 없거나 잘못됐으면 비워 두고, 화면에서 메뉴에 알맞은 단위로 골라 보여 준다 */
+    sellUnit: (function(){
+      const su = m.sellUnit;
+      if(!su || typeof su !== 'object') return null;
+      const cnt = Math.round(num(su.count) * 100) / 100;
+      if(!(cnt > 0)) return null;
+      return {id:String(su.id == null ? '' : su.id).replace(/[^\w-]/g, ''),
+              name:String(su.name == null ? '' : su.name).trim().slice(0, 12) || '1개',
+              count:cnt};
+    })(),
     /* 서버가 붙여 준 합산 금액(재료 단가 권한이 없을 때만 온다) */
     cost: (m.cost == null || m.cost === '') ? null : num(m.cost),
     batchCost: (m.batchCost == null || m.batchCost === '') ? null : num(m.batchCost),
@@ -2607,11 +2760,18 @@ function syncSessionFromResponse(res){
 /* 시트에서 받은 자료를 지금 역할에 맞게 화면에 넣는다 */
 function applySheetData(rawData, savedAt){
   const keepUrl = sheetUrl(), keepAuto = !!state.settings.syncAuto;
+  /* 판매 단위(2026-12-08) — 시트 쪽이 아직 이 칸을 보내지 않는 동안에도 이 기기의 값을 지킨다 */
+  const keepSellUnits = Array.isArray(state.settings.sellUnits) ? state.settings.sellUnits.slice() : null;
+  const localSu = {};
+  (state.menus || []).forEach(function(m){ if(m && m.id && m.sellUnit) localSu[m.id] = m.sellUnit; });
   const base = Object.assign({}, rawData || {});
   if(!Array.isArray(base.menus)) base.menus = [];
   if(!Array.isArray(base.materials)) base.materials = [];
+  if(base.settings == null || typeof base.settings !== 'object') base.settings = {};
+  if(keepSellUnits && base.settings.sellUnits === undefined) base.settings.sellUnits = keepSellUnits;
   const next = normalize(base);
   if(!next) throw new Error('시트 자료 형식이 맞지 않습니다 (메뉴·재료 목록이 없습니다)');
+  next.menus.forEach(function(m){ if(!m.sellUnit && localSu[m.id]) m.sellUnit = localSu[m.id]; });
   if(isStaff()){
     const s = staffShell();
     s.gravity = next.gravity || s.gravity;
@@ -3277,18 +3437,23 @@ function calcItem(it, mat){
           unitCost:u.cost, cost:cost, converted:converted};
 }
 function calcMenu(menu){
+  /* 판매 단위(1개·3P·4구·5입·1박스(24입) 등) — 원가는 이 단위 하나당으로 낸다 */
+  const su = menuSellUnit(menu);
+  const suCnt = su.count > 0 ? su.count : 1;
   /* 서버가 합산 금액만 내려준 경우(재료 단가 권한 없음) — 개별 단가 없이 합산만 계산한다 */
   if(menu && costMasked() && menu.cost != null){
     const bq = Math.max(0, num(menu.batchQty));
-    const uc = num(menu.cost);
-    const bc = (menu.batchCost == null) ? uc * bq : num(menu.batchCost);
+    const pc = num(menu.cost);                  /* 서버가 준 낱개 1개당 원가 */
+    const uc = pc * suCnt;
+    const bc = (menu.batchCost == null) ? pc * bq : num(menu.batchCost);
     const pr = num(menu.price);
     return {
       rows:[], masked:true, ingCost:0, pkgCost:0,
-      batchCost:bc, batchQty:bq, unitCost:uc, price:pr,
+      batchCost:bc, batchQty:bq, pieceCost:pc, sellUnit:su, sellQty:suCnt, batchUnits:suCnt > 0 ? bq / suCnt : 0,
+      unitCost:uc, price:pr,
       costRate: pr > 0 ? (uc / pr) * 100 : 0,
       unitMargin: pr - uc,
-      batchMargin: (pr - uc) * bq
+      batchMargin: (pr - uc) * (suCnt > 0 ? bq / suCnt : 0)
     };
   }
   const rows = [];
@@ -3302,14 +3467,17 @@ function calcMenu(menu){
     if(mat.cat === 'pkg') pkgCost += r.cost; else ingCost += r.cost;
   });
   const batchQty = Math.max(0, num(menu.batchQty));
-  const unitCost = batchQty > 0 ? batchCost / batchQty : 0;
+  const pieceCost = batchQty > 0 ? batchCost / batchQty : 0;   /* 낱개 1개당 */
+  const unitCost = pieceCost * suCnt;                          /* 판매 단위 하나당 */
   const price = num(menu.price);
+  const batchUnits = suCnt > 0 ? batchQty / suCnt : 0;         /* 1회 생산으로 나오는 판매 단위 수 */
   return {
     rows:rows, batchCost:batchCost, ingCost:ingCost, pkgCost:pkgCost,
-    batchQty:batchQty, unitCost:unitCost, price:price,
+    batchQty:batchQty, pieceCost:pieceCost, sellUnit:su, sellQty:suCnt, batchUnits:batchUnits,
+    unitCost:unitCost, price:price,
     costRate: price > 0 ? (unitCost / price) * 100 : 0,
     unitMargin: price - unitCost,
-    batchMargin: (price - unitCost) * batchQty
+    batchMargin: (price - unitCost) * batchUnits
   };
 }
 function recommendPrice(unitCost, targetPct){
@@ -3338,6 +3506,8 @@ function switchTab(id){
   $$('[data-panel]').forEach(p => p.classList.toggle('active', p.dataset.panel === id));
   if(id === 'print') renderPrint();
   if(id === 'gravity') renderGravity();
+  /* 손익분기는 메뉴·판매 단위를 바꾸면 값이 달라진다 — 탭을 열 때 다시 계산한다 */
+  if(id === 'bep'){ renderBepChips(); syncBepInputs(); updateBep(); }
 }
 
 function renderCatTabs(){
@@ -3683,12 +3853,199 @@ function renderMenuChips(){
   const list = state.menus.filter(m => state.activeCat === 'all' || m.cat === state.activeCat);
   let html = list.map(m => {
     const c = calcMenu(m);
+    const su = c.sellUnit;
+    const suTxt = num(su.count) > 1 ? '<span class="mc-su">' + esc(suLabel(su)) + '</span>' : '';
     return '<button class="menu-chip' + (m.id === state.activeMenuId ? ' on' : '') + '" data-act="pick-menu" data-id="' + escAttr(m.id) + '">'
       + '<span class="mc-name">' + esc(m.name || '이름 없음') + '</span>'
-      + '<span class="mc-cost">' + (c.batchQty > 0 ? fmtW(c.unitCost) : '수량 미입력') + '</span></button>';
+      + '<span class="mc-cost">' + (c.batchQty > 0 ? fmtW(c.unitCost) : '수량 미입력') + '</span>'
+      + suTxt + '</button>';
   }).join('');
   html += '<button class="menu-chip add" data-act="new-menu">' + ico('plus', 'mc-add-ico') + '새 메뉴</button>';
   $('#menu-chips').innerHTML = html;
+}
+
+/* =========================================================
+   4-2. 판매 단위 — 버튼으로 고르고 직접 추가·수정·삭제
+   · 1회 생산 수량(낱개)은 그대로 두고, 고른 단위로 원가·판매가·마진을 본다.
+   ========================================================= */
+let suModalOpen = false;
+let suPendingDelete = null;   /* 삭제 확인 중인 단위 id */
+function suBoxHTML(m){
+  return '<div class="su-box" id="su-box">'
+    + '<div class="su-head">'
+    +   '<span class="su-title">판매 단위</span>'
+    +   '<span class="hint">버튼을 누르면 원가·판매가·마진·인쇄가 모두 그 단위로 계산됩니다.</span>'
+    + '</div>'
+    + '<div class="chips su-chips" id="su-chips" role="group" aria-label="판매 단위">' + suChipsHTML(m) + '</div>'
+    + '<p class="su-sum" id="su-sum">' + suSummaryHTML(m) + '</p>'
+    + '</div>';
+}
+function suChipsHTML(m){
+  const cur = menuSellUnit(m);
+  const chips = sellUnits().map(function(u){
+    const on = (cur.id && u.id === cur.id) || (!cur.id && u.name === cur.name && num(u.count) === num(cur.count));
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="pick-su" data-id="' + escAttr(u.id) + '"'
+      + ' aria-pressed="' + (on ? 'true' : 'false') + '" title="' + escAttr(u.name + ' · ' + fmt(u.count) + '개 단위로 계산') + '">'
+      + esc(u.name) + (u.name === '1개' ? '' : '<span class="su-n">' + fmt(u.count) + '개</span>') + '</button>';
+  }).join('');
+  return chips + '<button type="button" class="chip su-add" data-act="su-manage" title="판매 단위 추가·수정·삭제">'
+    + ico('plus', 'ico-sm') + ' 단위 추가</button>';
+}
+/* 판매 단위 안내줄 — 예: 1박스(24입) 원가 2,160원  · 낱개 1개 90원 */
+function suSummaryHTML(m){
+  const c = calcMenu(m);
+  const su = c.sellUnit, n = num(su.count) || 1, name = esc(suLabel(su));
+  const piece = (m && m.unit === '잔') ? '1잔' : '1개';
+  if(!(c.batchQty > 0)){
+    return '<span class="su-warn">1회 생산 수량을 먼저 넣으면 ' + name + ' 원가가 나옵니다.</span>';
+  }
+  const auto = !(m && m.sellUnit) && n > 1;   /* 메뉴 이름으로 골라 둔 경우 */
+  let s = name + ' 원가 <b>' + fmtW(c.unitCost) + '</b>';
+  if(n > 1){
+    s += '<em>낱개 ' + piece + ' ' + fmtW(c.pieceCost) + ' · 1회 ' + fmt(c.batchQty) + (m.unit || '개');
+    if(c.batchUnits >= 1) s += ' = ' + name + ' × ' + fmtUnits(c.batchUnits);
+    s += '</em>';
+  }
+  if(auto){
+    s += '<span class="su-auto-note">메뉴 이름으로 ‘' + name + '’ 단위를 골랐습니다. 판매가도 이 단위 기준으로 넣어 주세요 — 다른 단위를 누르면 그대로 저장됩니다.</span>';
+  }
+  return s;
+}
+function renderSellUnitViews(){
+  const box = $('#su-chips'), sum = $('#su-sum'), m = currentMenu();
+  if(box) box.innerHTML = suChipsHTML(m);
+  if(sum) sum.innerHTML = suSummaryHTML(m);
+}
+/* 단위를 골랐을 때 — 그 단위로 원가·판매가·마진을 다시 본다. 판매가는 낱개 기준값이 그대로 유지되게 맞춰 준다 */
+function pickSellUnit(id){
+  const m = currentMenu();
+  if(!m) return;
+  const want = sellUnitById(id);
+  if(!want) return;
+  const old = menuSellUnit(m);
+  const oldCnt = num(old.count) || 1, newCnt = num(want.count) || 1;
+  const same = num(oldCnt) === num(newCnt) && suLabel(old) === suLabel(want);
+  setMenuSellUnit(m, want);
+  let priceNote = '';
+  if(!same && oldCnt > 0 && newCnt > 0){
+    const ratio = newCnt / oldCnt;
+    if(num(m.price) > 0){
+      const np = Math.round(num(m.price) * ratio);
+      m.price = np;
+      priceNote = ' · 판매가도 ' + fmtW(np) + '로 맞췄습니다';
+      const inp = $('#menu-price'); if(inp) inp.value = np;
+    }
+    if(m.dvPrice != null && num(m.dvPrice) > 0) m.dvPrice = Math.round(num(m.dvPrice) * ratio);
+  }
+  save();
+  renderEditor(); updateResults(); renderMenuChips(); syncDeliveryPrice(); updateDelivery(); renderPrint(); renderBepChips(); updateBep();
+  toast(fmt(newCnt) + '개 단위(' + suLabel(want) + ')로 바꿨습니다' + priceNote + '.');
+}
+/* ---- 단위 관리 창 ---- */
+function suIsOpen(){ const b = $('#su-back'); return !!(b && !b.hidden); }
+function suRowHTML(u){
+  let h = '<div class="su-row" data-su-row="' + escAttr(u.id) + '">'
+    + '<input class="input su-row-name" type="text" maxlength="12" value="' + escAttr(u.name) + '"'
+    +   ' data-act="su-name" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 단위 이름" autocomplete="off">'
+    + '<div class="su-row-cnt"><input class="input" type="number" min="1" step="1" inputmode="numeric" value="' + num(u.count) + '"'
+    +   ' data-act="su-count" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 수량"><em>개</em></div>';
+  if(u.fixed){
+    h += '<span class="su-fixed" title="기본 단위는 지울 수 없습니다">기본</span>';
+  }else{
+    h += '<button type="button" class="icon-btn danger" data-act="su-del" data-id="' + escAttr(u.id) + '"'
+      +   ' aria-label="' + escAttr(u.name) + ' 단위 삭제" title="단위 삭제">' + ico('trash') + '</button>';
+  }
+  h += '</div>';
+  if(suPendingDelete === u.id){
+    h += '<div class="cat-confirm" style="flex:1 1 100%">'
+      + '<p>‘' + esc(u.name) + '’ 단위를 목록에서 지울까요?<br>이 단위로 이미 정한 메뉴의 판매 단위는 그대로 남습니다.</p>'
+      + '<div class="cat-confirm-actions">'
+      +   '<button type="button" class="btn small ghost" data-act="su-del-cancel">취소</button>'
+      +   '<button type="button" class="btn small danger" data-act="su-del-ok" data-id="' + escAttr(u.id) + '">삭제</button>'
+      + '</div></div>';
+  }
+  return h;
+}
+function renderSellUnitManager(){
+  if(!suModalOpen) return;
+  const box = $('#su-list');
+  if(box) box.innerHTML = sellUnits().map(suRowHTML).join('');
+  const btn = $('#su-add-btn');
+  if(btn) btn.disabled = sellUnits().length >= SU_MAX;
+  const note = $('#su-note');
+  if(note){ note.hidden = sellUnits().length < SU_MAX; note.textContent = '판매 단위는 ' + SU_MAX + '개까지 만들 수 있습니다.'; }
+}
+function openSellUnitManager(){
+  suModalOpen = true; suPendingDelete = null;
+  const nn = $('#su-new-name'), nc = $('#su-new-count');
+  if(nn) nn.value = '';
+  if(nc) nc.value = '';
+  renderSellUnitManager();
+  const back = $('#su-back');
+  if(!back) return;
+  back.hidden = false;
+  document.body.classList.add('ask-open');
+  try{ if(nn) nn.focus(); }catch(e){}
+}
+function closeSellUnitManager(){
+  const back = $('#su-back');
+  if(!back || back.hidden) return;
+  back.hidden = true;
+  suModalOpen = false; suPendingDelete = null;
+  document.body.classList.remove('ask-open');
+}
+function addSellUnit(){
+  const list = sellUnits();
+  const nameEl = $('#su-new-name'), cntEl = $('#su-new-count');
+  const name = String((nameEl && nameEl.value) || '').trim().slice(0, 12);
+  const count = Math.round(num(cntEl && cntEl.value) * 100) / 100;
+  if(!name){ toast('단위 이름을 넣어 주세요. (예: 12개입)'); if(nameEl) nameEl.focus(); return; }
+  if(!(count > 0)){ toast('한 단위에 몇 개가 들어가는지 넣어 주세요. (예: 12)'); if(cntEl) cntEl.focus(); return; }
+  if(list.length >= SU_MAX){ toast('판매 단위는 ' + SU_MAX + '개까지 만들 수 있습니다.'); return; }
+  if(list.some(function(u){ return u.name === name; })){ toast('같은 이름의 단위가 이미 있습니다.'); if(nameEl) nameEl.focus(); return; }
+  list.push({id:uid('su_'), name:name, count:count, fixed:false});
+  state.settings.sellUnits = list;
+  state.sellUnits = list;
+  if(nameEl) nameEl.value = '';
+  if(cntEl) cntEl.value = '';
+  save();
+  renderSellUnitManager(); renderSellUnitViews();
+  /* 방금 만든 단위를 바로 쓰고 싶을 때가 많다 — 지금 메뉴에 곧바로 적용 */
+  const made = list[list.length - 1];
+  if(suModalOpen) closeSellUnitManager();
+  pickSellUnit(made.id);
+}
+function setSellUnitField(id, field, value){
+  const list = sellUnits();
+  const u = list.filter(function(x){ return x.id === id; })[0];
+  if(!u || u.fixed) return;
+  if(field === 'name'){
+    const name = String(value == null ? '' : value).trim().slice(0, 12);
+    if(!name) return;
+    if(list.some(function(x){ return x.id !== id && x.name === name; })){ toast('같은 이름의 단위가 이미 있습니다.'); renderSellUnitManager(); return; }
+    u.name = name;
+  }else{
+    const count = Math.round(num(value) * 100) / 100;
+    if(!(count > 0)){ toast('수량은 0보다 커야 합니다.'); renderSellUnitManager(); return; }
+    u.count = count;
+  }
+  /* 이 단위를 쓰는 메뉴의 이름·수량도 같이 맞춘다 */
+  state.menus.forEach(function(m){
+    if(m.sellUnit && m.sellUnit.id === u.id){ m.sellUnit.name = u.name; m.sellUnit.count = u.count; }
+  });
+  save();
+  renderSellUnitManager(); renderSellUnitViews(); renderEditor(); updateResults(); renderMenuChips(); syncDeliveryPrice(); updateDelivery(); renderPrint();
+}
+function deleteSellUnit(id){
+  const list = sellUnits();
+  const u = list.filter(function(x){ return x.id === id; })[0];
+  if(!u || u.fixed) return;
+  state.settings.sellUnits = list.filter(function(x){ return x.id !== id; });
+  state.sellUnits = state.settings.sellUnits;
+  suPendingDelete = null;
+  save();
+  renderSellUnitManager(); renderSellUnitViews(); renderMenuChips(); renderPrint();
+  toast('‘' + u.name + '’ 단위를 지웠습니다.');
 }
 
 /* =========================================================
@@ -3737,6 +4094,8 @@ function renderEditor(){
     if(mat.cat === 'pkg') pkgRows.push(html); else ingRows.push(html);
   });
   const unit = m.unit || '개';
+  const su = menuSellUnit(m);
+  const priceLab = suLabel(su) + ' 판매가';
   card.innerHTML =
     '<div class="editor-head">'
     + '<div class="name-row">'
@@ -3757,10 +4116,12 @@ function renderEditor(){
     +   '<p class="hint batch-hint">수량을 바꾸면 아래 원재료·포장재 수량도 같은 비율로 함께 바뀝니다.</p>'
     + '</div>'
     + '<div class="field">'
-    +   '<label for="menu-price">1개 판매가</label>'
-    +   '<div class="unit-input big"><input id="menu-price" data-act="price" type="number" min="0" step="100" inputmode="numeric" value="' + num(m.price) + '" aria-label="1개 판매가"><em>원</em></div>'
+    +   '<label for="menu-price">' + esc(priceLab) + '</label>'
+    +   '<div class="unit-input big"><input id="menu-price" data-act="price" type="number" min="0" step="100" inputmode="numeric" value="' + num(m.price) + '" aria-label="' + escAttr(priceLab) + '"><em>원</em></div>'
+    +   '<p class="hint" style="margin-top:6px">' + esc(suLabel(su)) + ' 하나를 팔 때 받는 값입니다.</p>'
     + '</div>'
     + '</div>'
+    + suBoxHTML(m)
     + '<div class="section">'
     +   '<div class="section-head"><h3>' + ico('wheat', 'ico-sm ico-head') + ' 원재료</h3><span class="section-sum" id="ing-sum"></span></div>'
     +   '<div class="rows" id="ing-rows">' + (ingRows.join('') || '<p class="empty-line">아래 재료 칩을 눌러 추가하세요.</p>') + '</div>'
@@ -3842,6 +4203,24 @@ function updateResults(){
   $('#res-batch-qty').textContent = fmt(c.batchQty) + (m.unit || '개');
   $('#res-batch-cost').textContent = fmtW(c.batchCost);
   $('#res-batch-margin').textContent = fmtW(c.batchMargin);
+  /* 판매 단위 표기 — 1개 기준이면 그대로, 단위가 여러 개면 단위 이름으로 크게 보여 준다 */
+  const su = c.sellUnit, suName = suLabel(su), suN = num(su.count) || 1;
+  const bigUnit = suN > 1 ? suName : '1' + ((m.unit === '잔') ? '잔' : '개');
+  const basisEl = $('#res-basis'), unitLab = $('#res-unit-label'), margLab = $('#res-margin-label');
+  if(basisEl) basisEl.textContent = bigUnit + ' 기준';
+  if(unitLab) unitLab.textContent = bigUnit + ' 원가';
+  if(margLab) margLab.textContent = bigUnit + ' 마진';
+  const noteEl = $('#res-su-note');
+  if(noteEl){
+    if(suN > 1 && c.pieceCost > 0){
+      noteEl.hidden = false;
+      noteEl.textContent = '낱개 ' + (m.unit === '잔' ? '1잔' : '1개') + ' ' + fmtW(c.pieceCost)
+        + ' · 1회 ' + fmt(c.batchQty) + (m.unit || '개')
+        + (c.batchUnits >= 1 ? ' = ' + suName + ' × ' + fmtUnits(c.batchUnits) : '');
+    }else{
+      noteEl.hidden = true; noteEl.textContent = '';
+    }
+  }
 
   const target = num(state.settings.marginTarget);
   $$('#margin-chips .chip[data-m]').forEach(b => b.classList.toggle('on', num(b.dataset.m) === target));
@@ -3854,7 +4233,7 @@ function updateResults(){
   $('#rec-price').textContent = c.unitCost > 0 ? fmtW(rec) : '—';
   if(c.unitCost > 0){
     const exact = c.unitCost / (1 - clamp(target, 0, 95) / 100);
-    $('#rec-hint').textContent = '원가 ' + fmtW(c.unitCost) + ' · 목표 ' + target + '% → 최소 ' + fmtW(Math.ceil(exact - 1e-6)) + ' (100원 올림)';
+    $('#rec-hint').textContent = '원가 ' + fmtW(c.unitCost) + '(' + suName + ') · 목표 ' + target + '% → 최소 ' + fmtW(Math.ceil(exact - 1e-6)) + ' (100원 올림)';
   }else{
     $('#rec-hint').textContent = '재료를 넣으면 목표 마진에 맞는 판매가를 계산합니다.';
   }
@@ -3891,15 +4270,19 @@ function syncDeliveryInputs(){
   $$('#fee-presets .chip').forEach(b => b.classList.remove('on'));
   syncVatChips();
 }
-/* 현재 1회 생산 수량 표기 — 예: 10잔 / 12개 */
+/* 현재 1회 생산 수량 표기 — 예: 10잔 / 12개 / 1박스(24입) 144개 */
 function batchUnitLabel(m){
   const q = Math.max(0, num(m && m.batchQty));
+  const su = menuSellUnit(m);
+  const n = num(su.count) || 1;
+  if(n > 1) return suLabel(su) + ' ' + fmt(q / n, 1) + '개';
   return fmt(q) + ((m && m.unit) || '개');
 }
-/* 배달앱 판매가 입력값 = 1개 기준값 × 1회 생산 수량 */
+/* 배달앱 판매가 입력값 = 판매 단위 하나 기준값 × 1회 생산으로 나오는 판매 단위 수 */
 function syncDeliveryPrice(){
   const m = currentMenu();
-  const n = m ? Math.max(0, num(m.batchQty)) : 0;
+  const c = m ? calcMenu(m) : null;
+  const n = c ? Math.max(0, c.batchUnits) : 0;   /* 1회 생산으로 나오는 판매 단위 수 */
   const per = m ? Math.max(0, m.dvPrice == null ? num(m.price) : num(m.dvPrice)) : 0;
   $('#dv-price').value = Math.round(per * (n > 0 ? n : 1));
   const lab = m ? batchUnitLabel(m) : '';
@@ -3910,12 +4293,12 @@ function syncDeliveryPrice(){
 function updateDelivery(){
   const m = currentMenu();
   const s = state.settings;
-  const c = m ? calcMenu(m) : {unitCost:0, price:0, batchCost:0, batchQty:0};
-  const n = m ? Math.max(0, num(m.batchQty)) : 0;
+  const c = m ? calcMenu(m) : {unitCost:0, price:0, batchCost:0, batchQty:0, batchUnits:0, sellUnit:{name:'1개', count:1}};
+  const n = m ? Math.max(0, c.batchUnits) : 0;      /* 1회 생산으로 나오는 판매 단위 수 */
   const lab = m ? batchUnitLabel(m) : (n + '개');
-  const perUnit = (m && (m.unit === '잔' ? '1잔' : '1개')) || '1개';
-  const storeTotal = c.price * n;   // N개를 한 번에 팔 때 매장 판매가
-  const appTotal = num($('#dv-price').value);   // N개 기준 배달앱 판매가
+  const perUnit = suLabel(c.sellUnit);
+  const storeTotal = c.price * n;   // 판매 단위를 한 번에 다 팔 때 매장 판매가
+  const appTotal = num($('#dv-price').value);   // 같은 수량 기준 배달앱 판매가
   const store = vatSplit(storeTotal, s.vatMode);
   const app = vatSplit(appTotal, s.vatMode);
   const rate = (num(s.broker) + num(s.pay)) / 100;
@@ -4093,18 +4476,25 @@ function updateBep(){
   $('#fx-total').textContent = fmtW(fixed);
   const days = Math.max(1, num(b.days) || 30);
   let price = 0, unitCost = 0, label = '';
+  let suName = '1개', suN = 1;          /* 판매 단위 — 손익분기 판매량도 이 단위로 센다 */
   if(b.mode === 'menu'){
     const m = state.menus.find(x => x.id === b.menuId) || state.menus[0];
     if(m){
       const c = calcMenu(m);
       price = c.price; unitCost = c.unitCost;
+      suName = suLabel(c.sellUnit); suN = num(c.sellUnit.count) || 1;
       label = m.name || '이름 없음';
     }
   }else{
     price = num(b.avgPrice);
     unitCost = price * num(b.avgCostRate) / 100;
+    suName = '1건'; suN = 1;
     label = '평균 객단가 ' + fmtW(price) + ' · 원가율 ' + pct(b.avgCostRate);
   }
+  const oneUnit = suN > 1 ? suName : '1개';
+  const cntTxt = suN > 1 ? ' ' + suName : '개';
+  const labEl = $('#bep-contrib-label');
+  if(labEl) labEl.textContent = oneUnit + ' 공헌이익';
   const supply = vatSplit(price, state.settings.vatMode).supply;
   const contrib = supply - unitCost;
   if(contrib <= 0 || fixed <= 0){
@@ -4112,18 +4502,18 @@ function updateBep(){
     $('#bep-monthly').textContent = '—';
     $('#bep-daily').textContent = '—';
     $('#bep-revenue').textContent = '—';
-    $('#bep-note').textContent = fixed <= 0 ? '월 고정비를 입력하면 손익분기 판매량을 계산합니다.' : '1개 공헌이익이 0 이하입니다. 판매가가 원가보다 낮거나 같습니다.';
+    $('#bep-note').textContent = fixed <= 0 ? '월 고정비를 입력하면 손익분기 판매량을 계산합니다.' : oneUnit + ' 공헌이익이 0 이하입니다. 판매가가 원가보다 낮거나 같습니다.';
     return;
   }
   const monthly = Math.ceil(fixed / contrib - 1e-9);
   const daily = Math.ceil(monthly / days - 1e-9);
   $('#bep-contrib').textContent = fmtW(contrib);
-  $('#bep-monthly').textContent = fmt(monthly) + '개';
-  $('#bep-daily').textContent = fmt(daily) + '개';
+  $('#bep-monthly').textContent = fmt(monthly) + cntTxt;
+  $('#bep-daily').textContent = fmt(daily) + cntTxt;
   $('#bep-daily-sub').textContent = '월 ' + days + '일 영업 기준';
   $('#bep-revenue').textContent = fmtW(monthly * price);
   $('#bep-note').innerHTML = '<b>' + esc(label) + '</b> 기준 · 판매가 ' + fmtW(price) + '의 공급가액 ' + fmtW(supply) + ' − 원가 ' + fmtW(unitCost)
-    + ' = 1개당 ' + fmtW(contrib) + '이 남습니다. 월 고정비 ' + fmtW(fixed) + '을 메우려면 한 달에 <b>' + fmt(monthly) + '개</b>(하루 ' + fmt(daily) + '개)를 팔아야 합니다.';
+    + ' = ' + oneUnit + '당 ' + fmtW(contrib) + '이 남습니다. 월 고정비 ' + fmtW(fixed) + '을 메우려면 한 달에 <b>' + fmt(monthly) + cntTxt + '</b>(하루 ' + fmt(daily) + cntTxt + ')를 팔아야 합니다.';
 }
 
 /* =========================================================
@@ -4135,9 +4525,11 @@ function renderPrint(){
   const vatTxt = state.settings.vatMode === 'incl' ? '부가세 포함 10%' : '간이·면세';
   const rows = state.menus.map(m => {
     const c = calcMenu(m);
+    const su = c.sellUnit, suName = suLabel(su);
     return '<tr>'
       + '<td class="nm">' + esc(m.name || '이름 없음') + '</td>'
       + '<td>' + esc(CAT_LABEL[m.cat] || '') + '</td>'
+      + '<td class="r">' + esc(suName) + '</td>'
       + '<td class="r">' + fmt(c.batchQty) + (m.unit || '개') + '</td>'
       + '<td class="r">' + fmtW(c.unitCost) + '</td>'
       + '<td class="r">' + fmtW(c.price) + '</td>'
@@ -4157,7 +4549,9 @@ function renderPrint(){
       + '<td class="r">' + fmtW(r.cost) + '</td></tr>').join('');
     return '<section class="p-menu">'
       + '<h3>' + esc(m.name || '이름 없음') + ' <span>' + esc(CAT_LABEL[m.cat] || '') + ' · 1회 ' + fmt(c.batchQty) + (m.unit || '개')
-      + ' · 1개 원가 ' + fmtW(c.unitCost) + ' · 판매가 ' + fmtW(c.price) + ' · 원가율 ' + (c.price > 0 ? pct(c.costRate) : '—') + '</span></h3>'
+      + ' · ' + esc(suLabel(c.sellUnit)) + ' 원가 ' + fmtW(c.unitCost)
+      + (num(c.sellUnit.count) > 1 ? ' (낱개 1' + (m.unit === '잔' ? '잔' : '개') + ' ' + fmtW(c.pieceCost) + ')' : '')
+      + ' · 판매가 ' + fmtW(c.price) + ' · 원가율 ' + (c.price > 0 ? pct(c.costRate) : '—') + '</span></h3>'
       + '<table class="p-table p-detail"><thead><tr><th>구분</th><th>재료·포장재</th><th class="r">사용량</th><th class="r">로스율</th><th class="r">금액</th></tr></thead><tbody>'
       + (items || '<tr><td colspan="5">등록된 재료가 없습니다.</td></tr>')
       + '</tbody><tfoot><tr><th colspan="4">1회 총 원가</th><th class="r">' + fmtW(c.batchCost) + '</th></tr></tfoot></table>'
@@ -4166,13 +4560,13 @@ function renderPrint(){
   $('#print-sheet').innerHTML =
     '<header class="p-head"><div><h1>태극당 원가표</h1><p>태극당 광주공장</p></div>'
     + '<div class="p-meta">' + dateStr + '<br>총 ' + state.menus.length + '개 메뉴 · ' + vatTxt + '</div></header>'
-    + '<table class="p-table p-summary"><thead><tr><th>메뉴</th><th>분류</th><th class="r">1회 수량</th><th class="r">1개 원가</th><th class="r">판매가</th><th class="r">원가율</th><th class="r">1개 마진</th><th class="r">1회 마진</th></tr></thead><tbody>'
-    + (rows || '<tr><td colspan="8">메뉴가 없습니다.</td></tr>')
+    + '<table class="p-table p-summary"><thead><tr><th>메뉴</th><th>분류</th><th class="r">판매 단위</th><th class="r">1회 수량</th><th class="r">단위 원가</th><th class="r">판매가</th><th class="r">원가율</th><th class="r">단위 마진</th><th class="r">1회 마진</th></tr></thead><tbody>'
+    + (rows || '<tr><td colspan="9">메뉴가 없습니다.</td></tr>')
     + '</tbody></table>'
     + (costMasked()
         ? '<p class="p-foot" style="margin-top:10px">재료별 단가·금액은 권한이 없어 표시하지 않았습니다. 메뉴 합산 원가만 보입니다.</p>'
         : ('<h2 class="p-sub">메뉴별 상세</h2>' + details))
-    + '<footer class="p-foot">원가율 = 1개 원가 ÷ 판매가 · 로스율은 사용량에 가산 · 액체는 비중(g/ml)으로 g↔ml 환산 · ' + dateStr + ' 기준</footer>';
+    + '<footer class="p-foot">원가율 = 판매 단위 원가 ÷ 판매가 · 판매 단위는 실제로 파는 단위(예: 1박스(24입)) · 로스율은 사용량에 가산 · 액체는 비중(g/ml)으로 g↔ml 환산 · ' + dateStr + ' 기준</footer>';
 }
 
 function download(blob, filename){
@@ -4190,10 +4584,10 @@ function ymd(){
 }
 function exportCSV(){
   if(demoBlockDownload()) return;
-  const head = ['메뉴','분류','1회 생산 수량','1개 원가(원)','판매가(원)','원가율(%)','1개 마진(원)','1회 총마진(원)'];
+  const head = ['메뉴','분류','판매 단위','1회 생산 수량','판매 단위 원가(원)','판매가(원)','원가율(%)','단위 마진(원)','1회 총마진(원)'];
   const lines = [head].concat(state.menus.map(m => {
     const c = calcMenu(m);
-    return [m.name, (CAT_LABEL[m.cat] || ''), c.batchQty + (m.unit || '개'),
+    return [m.name, (CAT_LABEL[m.cat] || ''), suLabel(c.sellUnit), c.batchQty + (m.unit || '개'),
       Math.round(c.unitCost), Math.round(c.price), c.price > 0 ? pct(c.costRate) : '',
       Math.round(c.unitMargin), Math.round(c.batchMargin)];
   }));
@@ -4558,6 +4952,29 @@ document.addEventListener('click', function(e){
     case 'step':
       stepBatch(Number(actEl.dataset.step) || 0);
       break;
+    case 'pick-su':
+      pickSellUnit(actEl.dataset.id);
+      break;
+    case 'su-manage':
+      openSellUnitManager();
+      break;
+    case 'su-close':
+      closeSellUnitManager();
+      break;
+    case 'su-add':
+      addSellUnit();
+      break;
+    case 'su-del':
+      suPendingDelete = actEl.dataset.id;
+      renderSellUnitManager();
+      break;
+    case 'su-del-cancel':
+      suPendingDelete = null;
+      renderSellUnitManager();
+      break;
+    case 'su-del-ok':
+      deleteSellUnit(actEl.dataset.id);
+      break;
     case 'batch-quick':
       setBatch(num(actEl.dataset.n));
       break;
@@ -4811,8 +5228,9 @@ document.addEventListener('input', function(e){
   }
   if(t.id === 'dv-price'){
     const m = currentMenu(); if(!m) return;
-    const n = Math.max(0, num(m.batchQty));
-    m.dvPrice = n > 0 ? round2(num(t.value) / n) : num(t.value);   // 1개 기준값으로 보관
+    const c = calcMenu(m);
+    const n = Math.max(0, c.batchUnits);   /* 1회 생산으로 나오는 판매 단위 수 */
+    m.dvPrice = n > 0 ? round2(num(t.value) / n) : num(t.value);   // 판매 단위 하나 기준값으로 보관
     save(); updateDelivery();
     return;
   }
@@ -4841,6 +5259,10 @@ document.addEventListener('input', function(e){
 /* select 변경(재렌더 필요) */
 document.addEventListener('change', function(e){
   const t = e.target;
+  if(t.dataset.act === 'su-name' || t.dataset.act === 'su-count'){
+    setSellUnitField(t.dataset.id, t.dataset.act === 'su-name' ? 'name' : 'count', t.value);
+    return;
+  }
   if(t.dataset.act === 'cat-name'){
     const c = state.categories.find(x => x.id === t.dataset.id);
     if(!c) return;
@@ -4901,8 +5323,12 @@ $('#ask-back').addEventListener('click', function(e){ if(e.target === this) clos
 $('#cat-back').addEventListener('click', function(e){ if(e.target === this) closeCatManager(); });
 /* 프리셋 관리 모달 — 바깥 누르기 */
 $('#preset-back').addEventListener('click', function(e){ if(e.target === this) closePresetManager(); });
+/* 판매 단위 관리 모달 — 바깥 누르기 */
+$('#su-back').addEventListener('click', function(e){ if(e.target === this) closeSellUnitManager(); });
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
+    if(suPendingDelete){ suPendingDelete = null; renderSellUnitManager(); return; }
+    if(suIsOpen()){ closeSellUnitManager(); return; }
     if(presetPendingDelete){ presetPendingDelete = null; renderPresetManager(); return; }
     if(presetIsOpen()){ closePresetManager(); return; }
     if(catPendingDelete){ catPendingDelete = null; renderCatManager(); return; }
@@ -4918,7 +5344,9 @@ document.addEventListener('keydown', function(e){
       e.preventDefault(); addPreset(); return;
     }
     if(e.target.id === 'sheet-url'){ e.preventDefault(); saveSheetUrl(); return; }
+    if(e.target.id === 'su-new-name' || e.target.id === 'su-new-count'){ e.preventDefault(); addSellUnit(); return; }
     if(e.target.dataset && e.target.dataset.act === 'cat-name'){ e.target.blur(); }
+    if(e.target.dataset && (e.target.dataset.act === 'su-name' || e.target.dataset.act === 'su-count')){ e.target.blur(); }
   }
 });
 
