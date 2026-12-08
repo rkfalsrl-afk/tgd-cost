@@ -3940,7 +3940,7 @@ function pickSellUnit(id){
   }
   save();
   renderEditor(); updateResults(); renderMenuChips(); syncDeliveryPrice(); updateDelivery(); renderPrint(); renderBepChips(); updateBep();
-  toast(fmt(newCnt) + '개 단위(' + suLabel(want) + ')로 바꿨습니다' + priceNote + '.');
+  toast('이제 ‘' + suLabel(want) + '’ 기준으로 계산합니다' + priceNote + '.');
 }
 /* ---- 단위 관리 창 ---- */
 function suIsOpen(){ const b = $('#su-back'); return !!(b && !b.hidden); }
