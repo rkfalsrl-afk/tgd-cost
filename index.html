@@ -391,6 +391,28 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .mcost{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;min-width:0}
 .mcost b{font-size:13.5px;font-weight:800;color:var(--ink)}
 .mcost .conv{font-size:10.5px;color:var(--blue);font-weight:700;white-space:nowrap}
+.mcost .auto-tag{font-size:10px;font-weight:800;color:var(--blue-dark);background:var(--blue-50);border-radius:5px;padding:0 4px}
+/* 포장재 — 몇 개당 1개(박스) 자동 계산 줄 */
+.perqty-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 7px;padding:2px 0 9px;border-bottom:1px dashed var(--line)}
+.perqty-bar .pq-lab{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.perqty-bar .pq-chips{display:flex;flex-wrap:wrap;gap:4px}
+.perqty-bar .pq-chips .chip{padding:3px 9px;font-size:11px}
+.perqty-bar .pq-custom{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:#fff}
+.perqty-bar .pq-custom:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px rgba(46,99,230,.12)}
+.perqty-bar .pq-custom input{width:54px;border:0 !important;box-shadow:none !important;padding:4px 2px;text-align:right;font-size:12px;font-weight:700;min-width:0}
+.perqty-bar .pq-custom em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted-2);padding-left:3px;white-space:nowrap}
+.perqty-bar .pq-note{font-size:10.5px;font-weight:700;color:var(--blue-dark);margin-left:auto;white-space:nowrap}
+.perqty-bar .pq-note.off{color:var(--muted-2);font-weight:600}
+/* 인건비 — 인원 × 시간 × 시급 */
+.labor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.labor-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.labor-field .lf-label{font-size:11px;font-weight:700;color:var(--muted)}
+.labor-field .mfield{background:#fff}
+.labor-field .mfield input{text-align:right}
+.labor-quick{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:8px}
+.labor-quick .lq-lab{font-size:11px;font-weight:800;color:var(--muted);min-width:24px}
+.labor-quick .chip{padding:3px 9px;font-size:11px}
+.labor-hint{margin-top:7px}
 .empty-line{font-size:12.5px;color:var(--muted-2);padding:8px 0}
 .add-box{margin-top:14px;border:1px dashed var(--line-2);border-radius:14px;padding:12px;background:var(--soft-2)}
 .add-head{margin-bottom:8px;position:relative}
@@ -415,6 +437,12 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .hero-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .hero-main span{font-size:12.5px;font-weight:800;color:var(--blue-dark)}
 .hero-main strong{font-size:29px;font-weight:800;letter-spacing:-.035em;color:var(--blue-dark);line-height:1.1}
+/* 단위 원가 아래 — 재료 + 포장 + 인건비 내역 */
+.hero-split{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(46,99,230,.22);font-size:11.5px;font-weight:700;color:var(--blue-dark);display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;line-height:1.55}
+.hero-split b{font-weight:800;font-variant-numeric:tabular-nums}
+.hero-split .sep{color:rgba(46,99,230,.45);font-weight:700}
+.hero-split .zero b{color:var(--muted);font-weight:700}
+.hero-split[hidden]{display:none !important}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .kpi{background:#fff;border:1px solid rgba(15,23,42,.045);border-radius:11px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;box-shadow:var(--shadow-sm)}
 .kpi span{font-size:11px;font-weight:700;color:var(--muted)}
@@ -445,6 +473,17 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
 /* ========== 배달 비교 ========== */
 .delivery-card{margin-top:14px}
+/* 배달앱 비교 — 기본은 접힘, 머리를 누르면 펼친다 */
+.dv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;margin-bottom:0;border-radius:12px;flex-wrap:nowrap}
+.dv-head > div{flex:1 1 auto;min-width:0}
+.dv-head h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-head .sub{margin-top:3px}
+.dv-head:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.dv-toggle{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:12px;font-weight:800;color:var(--blue-dark);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:999px;padding:6px 10px 6px 11px}
+.dv-toggle .ico{transition:transform .16s}
+.dv-head.open .dv-toggle .ico{transform:rotate(180deg)}
+#delivery-body{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+#delivery-body[hidden]{display:none !important}
 .fee-row{margin-bottom:12px}
 .fee-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -580,6 +619,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .p-table .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .p-table td.nm{font-weight:800}
 .p-summary{margin-bottom:20px}
+.p-split{display:block;font-size:8.5pt;font-weight:600;color:#64748b;white-space:normal;margin-top:2px}
+.p-auto{font-size:7.5pt;font-weight:800;color:#2e63e6;background:#eef4ff;border-radius:3px;padding:0 3px;margin-left:3px}
+.p-table tfoot tr:first-child th{border-top:1px solid var(--line-2)}
+.p-table tfoot tr.p-total th{background:var(--blue-50);font-weight:800}
 .p-sub{font-size:14px;font-weight:800;margin:18px 0 10px;padding-left:8px;border-left:4px solid var(--blue)}
 .p-menu{margin-bottom:16px;break-inside:avoid}
 .p-menu h3{font-size:12.5px;font-weight:800;margin-bottom:5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
@@ -1058,6 +1101,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
   <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.5 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
   <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7"/><path d="M3 10h18"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
@@ -1148,6 +1192,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
         </div>
         <div class="hero">
           <div class="hero-main"><span id="res-unit-label">1개 원가</span><strong id="res-unit-cost">—</strong></div>
+          <p class="hero-split" id="res-split" hidden></p>
           <div class="kpis">
             <div class="kpi"><span>원가율</span><b id="res-cost-rate">—</b></div>
             <div class="kpi"><span id="res-margin-label">1개 마진</span><b id="res-unit-margin">—</b></div>
@@ -1180,22 +1225,26 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
     </div>
 
     <div class="card delivery-card" id="delivery-card">
-      <div class="card-head">
+      <div class="card-head dv-head" id="dv-head" data-act="dv-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="delivery-body">
         <div>
-          <h3><svg class="ico ico-head" aria-hidden="true"><use href="#i-truck"/></svg>매장 vs 배달앱, 실제로 남는 돈</h3>
-          <p class="sub" id="dv-sub">부가세·중개수수료·결제수수료·점주부담 배달비를 빼고 실제로 남는 돈을 비교합니다.</p>
+          <h3><svg class="ico ico-head" aria-hidden="true"><use href="#i-truck"/></svg>배달앱 비교</h3>
+          <p class="sub" id="dv-sum">매장과 배달앱에 팔면 실제로 얼마가 남는지 비교합니다. 눌러서 펼치기.</p>
         </div>
-        <div class="chips" id="vat-chips">
-          <button class="chip" data-vat="incl">부가세 포함 10%</button>
-          <button class="chip" data-vat="none">간이·면세</button>
-        </div>
+        <span class="dv-toggle"><span id="dv-toggle-txt">펼치기</span><svg class="ico ico-sm" aria-hidden="true"><use href="#i-chevron"/></svg></span>
       </div>
+
+      <div id="delivery-body" hidden>
+      <p class="sub" id="dv-sub">부가세·중개수수료·결제수수료·점주부담 배달비를 빼고 실제로 남는 돈을 비교합니다.</p>
 
       <div class="fee-row">
         <div class="chips" id="fee-presets">
           <button class="chip" data-preset="store"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-store"/></svg>매장판매</button>
           <button class="chip" data-preset="app"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>배달앱(중개+결제)</button>
           <button class="chip" data-preset="takeout"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-bag"/></svg>포장</button>
+        </div>
+        <div class="chips" id="vat-chips">
+          <button class="chip" data-vat="incl">부가세 포함 10%</button>
+          <button class="chip" data-vat="none">간이·면세</button>
         </div>
       </div>
 
@@ -1226,7 +1275,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
           <p class="cmp-per" id="dv-store-per"></p>
           <ul class="cmp-lines">
             <li><span>매출(공급가액)</span><b id="dv-store-supply">—</b></li>
-            <li><span>재료·포장 원가</span><b id="dv-store-cost">—</b></li>
+            <li><span>재료·포장·인건비</span><b id="dv-store-cost">—</b></li>
           </ul>
         </div>
         <div class="cmp app">
@@ -1237,12 +1286,13 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
             <li><span>매출(공급가액)</span><b id="dv-app-supply">—</b></li>
             <li><span>수수료</span><b id="dv-app-commission">—</b></li>
             <li><span>점주부담 배달비</span><b id="dv-app-fee">—</b></li>
-            <li><span>재료·포장 원가</span><b id="dv-app-cost">—</b></li>
+            <li><span>재료·포장·인건비</span><b id="dv-app-cost">—</b></li>
           </ul>
         </div>
       </div>
       <p class="diff-line" id="dv-diff">배달앱 판매가는 위에서 정해 주세요.</p>
       <p class="hint" id="dv-needed"></p>
+      </div>
     </div>
   </section>
 
@@ -2032,6 +2082,8 @@ function closeAsk(run, useExtra){
 /* =========================================================
    1. 기본 데이터 (전부 범용 샘플 · 회사 자료 없음)
    ========================================================= */
+/* 인건비 기본 시급 — 화면에서 고친 시급도 여기에 함께 남긴다 */
+const DEFAULT_WAGE = 10320;
 function defaultState(){
   return {
     v: 1,
@@ -2104,6 +2156,8 @@ function defaultState(){
       fee: 2500,
       /* 판매 단위 목록 — 기본 5개로 시작하고 직접 더한 단위가 여기에 쌓인다 */
       sellUnits: defaultSellUnits(),
+      /* 인건비 기본 시급 — 메뉴마다 쓰던 값을 여기에도 기억해 둔다 */
+      defaultWage: DEFAULT_WAGE,
       /* 구글 시트 실시간 연동 — 주소는 페이지에 넣지 않는다. 로그인 화면에서 넣은 값이 이 기기에만 남는다 */
       syncUrl: '',
       syncAuto: true,
@@ -2186,11 +2240,19 @@ function normalize(s){
     /* 서버가 붙여 준 합산 금액(재료 단가 권한이 없을 때만 온다) */
     cost: (m.cost == null || m.cost === '') ? null : num(m.cost),
     batchCost: (m.batchCost == null || m.batchCost === '') ? null : num(m.batchCost),
+    /* 인건비 — 인원·시간·시급. 없으면 null(=0원) */
+    labor: (function(){
+      const l = m.labor;
+      if(!l || typeof l !== 'object') return null;
+      return {people:Math.max(0, num(l.people)), hours:Math.max(0, num(l.hours)), wage:Math.max(0, num(l.wage))};
+    })(),
     items: Array.isArray(m.items) ? m.items.filter(it => it && it.matId).map(it => ({
       matId:String(it.matId),
       qty: num(it.qty),
       loss: num(it.loss),
-      unit: (it.unit === 'g' || it.unit === 'ml' || it.unit === 'ea') ? it.unit : null
+      unit: (it.unit === 'g' || it.unit === 'ml' || it.unit === 'ea') ? it.unit : null,
+      /* 포장재 ‘몇 개당 1개’ — 0·빈값이면 직접 수량 방식 */
+      perQty: (function(){ const n = num(it.perQty); return n > 0 ? Math.round(n * 10000) / 10000 : null; })()
     })) : []
   }));
   /* 비중·부피 — 프리셋 목록(반죽 종류 · 믹스 비중 · 오버런 기준)을 먼저 정리한다 */
@@ -2770,6 +2832,23 @@ function applySheetData(rawData, savedAt){
   if(!Array.isArray(base.materials)) base.materials = [];
   if(base.settings == null || typeof base.settings !== 'object') base.settings = {};
   if(keepSellUnits && base.settings.sellUnits === undefined) base.settings.sellUnits = keepSellUnits;
+  /* 인건비·몇 개당 1개(2026-12-09) — 시트 쪽이 아직 이 칸을 보내지 않는 동안에도 이 기기 값을 지킨다 */
+  const curMenus = {};
+  (state.menus || []).forEach(function(m){ if(m && m.id) curMenus[m.id] = m; });
+  (Array.isArray(base.menus) ? base.menus : []).forEach(function(rm){
+    if(!rm || !rm.id) return;
+    const lm = curMenus[String(rm.id)];
+    if(!lm) return;
+    if(rm.labor === undefined && lm.labor) rm.labor = lm.labor;
+    if(Array.isArray(rm.items)){
+      rm.items.forEach(function(ri){
+        if(!ri || ri.perQty !== undefined) return;
+        const li = (lm.items || []).filter(function(x){ return x && x.matId === ri.matId; })[0];
+        if(li && itemPerQty(li) > 0) ri.perQty = li.perQty;
+      });
+    }
+  });
+  if(base.settings.defaultWage === undefined && num(state.settings.defaultWage) > 0) base.settings.defaultWage = state.settings.defaultWage;
   const next = normalize(base);
   if(!next) throw new Error('시트 자료 형식이 맞지 않습니다 (메뉴·재료 목록이 없습니다)');
   next.menus.forEach(function(m){ if(!m.sellUnit && localSu[m.id]) m.sellUnit = localSu[m.id]; });
@@ -3403,6 +3482,31 @@ function dismissSampleBar(){
    ========================================================= */
 function getMat(id){ return state.materials.find(m => m.id === id) || null; }
 function currentMenu(){ return state.menus.find(m => m.id === state.activeMenuId) || null; }
+/* ---- 포장재 ‘몇 개당 1개’ ----
+   perQty(예: 100)가 있으면 수량은 1회 생산 수량 ÷ 100 으로 자동으로 잡힌다.
+   없으면 예전처럼 직접 넣은 수량을 그대로 쓴다(하위 호환). */
+const PER_QTY_PRESETS = [0, 1, 3, 24, 100];
+function itemPerQty(it){ const n = num(it && it.perQty); return n > 0 ? n : 0; }
+function itemQtyFor(menu, it){
+  const per = itemPerQty(it);
+  if(!(per > 0)) return num(it.qty);
+  const bq = Math.max(0, num(menu && menu.batchQty));
+  return bq > 0 ? bq / per : 0;   /* 계산은 나눈 값을 그대로(반올림 없이) 쓴다 */
+}
+/* ---- 인건비 ----
+   인원(명) × 작업 시간(시간) × 시급(원) = 1회(배치) 인건비.
+   인원이나 시간이 0이면 인건비 0원 — 예전 메뉴와 똑같이 계산된다. */
+function laborOf(m){
+  const l = (m && m.labor) || {};
+  const def = num(state.settings.defaultWage) || DEFAULT_WAGE;
+  return {people:Math.max(0, num(l.people)), hours:Math.max(0, num(l.hours)),
+          wage: num(l.wage) > 0 ? num(l.wage) : def};
+}
+function laborBatch(m){
+  const l = laborOf(m);
+  if(!(l.people > 0) || !(l.hours > 0) || !(l.wage > 0)) return 0;
+  return l.people * l.hours * l.wage;
+}
 function densityOf(m){
   const d = num(m && m.density);
   return d > 0 ? d : 1;
@@ -3415,9 +3519,9 @@ function matUnitInfo(m){
   return {base:u.base, baseQty:baseQty, cost:cost};
 }
 /* 레시피 한 줄 계산 — 액체는 비중으로 g↔ml 환산 */
-function calcItem(it, mat){
+function calcItem(it, mat, qtyOverride){
   const u = matUnitInfo(mat);
-  const qty = num(it.qty);
+  const qty = qtyOverride == null ? num(it.qty) : num(qtyOverride);
   const loss = num(it.loss);
   let unit = u.base;
   if(u.base !== 'ea'){
@@ -3449,7 +3553,8 @@ function calcMenu(menu){
     const bc = (menu.batchCost == null) ? pc * bq : num(menu.batchCost);
     const pr = num(menu.price);
     return {
-      rows:[], masked:true, ingCost:0, pkgCost:0,
+      rows:[], masked:true, ingCost:0, pkgCost:0, laborCost:0, split:null,
+      unitIng:null, unitPack:null, unitLabor:null,
       batchCost:bc, batchQty:bq, pieceCost:pc, sellUnit:su, sellQty:suCnt, batchUnits:suCnt > 0 ? bq / suCnt : 0,
       unitCost:uc, price:pr,
       costRate: pr > 0 ? (uc / pr) * 100 : 0,
@@ -3462,18 +3567,26 @@ function calcMenu(menu){
   (menu.items || []).forEach(it => {
     const mat = getMat(it.matId);
     if(!mat) return;
-    const r = calcItem(it, mat);
+    const r = calcItem(it, mat, itemQtyFor(menu, it));
+    r.perQty = itemPerQty(it);
+    r.auto = r.perQty > 0;
     rows.push(r);
     batchCost += r.cost;
     if(mat.cat === 'pkg') pkgCost += r.cost; else ingCost += r.cost;
   });
   const batchQty = Math.max(0, num(menu.batchQty));
-  const pieceCost = batchQty > 0 ? batchCost / batchQty : 0;   /* 낱개 1개당 */
-  const unitCost = pieceCost * suCnt;                          /* 판매 단위 하나당 */
+  const laborCost = laborBatch(menu);              /* 1회(배치) 인건비 */
+  const total = batchCost + laborCost;             /* 재료 + 포장 + 인건비 */
+  const per = batchQty > 0 ? suCnt / batchQty : 0;             /* 낱개 → 판매 단위 배수 */
+  /* 세 조각을 더해서 단위 원가를 낸다 — 화면에 보이는 재료+포장+인건비의 합과 1원도 틀리지 않게 */
+  const unitIng = ingCost * per, unitPack = pkgCost * per, unitLabor = laborCost * per;
+  const unitCost = unitIng + unitPack + unitLabor;             /* 판매 단위 하나당 */
+  const pieceCost = suCnt > 0 ? unitCost / suCnt : 0;          /* 낱개 1개당 */
   const price = num(menu.price);
   const batchUnits = suCnt > 0 ? batchQty / suCnt : 0;         /* 1회 생산으로 나오는 판매 단위 수 */
   return {
-    rows:rows, batchCost:batchCost, ingCost:ingCost, pkgCost:pkgCost,
+    rows:rows, batchCost:total, matCost:batchCost, ingCost:ingCost, pkgCost:pkgCost, laborCost:laborCost,
+    unitIng:unitIng, unitPack:unitPack, unitLabor:unitLabor,
     batchQty:batchQty, pieceCost:pieceCost, sellUnit:su, sellQty:suCnt, batchUnits:batchUnits,
     unitCost:unitCost, price:price,
     costRate: price > 0 ? (unitCost / price) * 100 : 0,
@@ -4053,10 +4166,11 @@ function deleteSellUnit(id){
 /* =========================================================
    5. 화면 — 메뉴 편집기
    ========================================================= */
-function rowHTML(r, i){
+function rowHTML(r, i, it, m){
   const mat = r.mat;
   const u = r.unit;
   const isLiquid = r.base === 'ml';
+  const per = itemPerQty(it);
   const metaBits = [];
   metaBits.push(fmt2(r.unitCost) + '원/' + unitLabel(r.base));
   if(isLiquid) metaBits.push('비중 ' + fmt2(densityOf(mat)));
@@ -4067,12 +4181,38 @@ function rowHTML(r, i){
   const unitControl = isLiquid
     ? '<button type="button" class="unit-toggle small" data-act="item-unit" data-i="' + i + '" title="g ↔ ml 바꾸기">' + (u === 'g' ? 'g' : 'ml') + '</button>'
     : '<span class="u">' + unitLabel(r.base) + '</span>';
-  return '<div class="mrow" data-i="' + i + '">'
+  /* 포장재 ‘몇 개당 1개’ — 자동이면 수량 칸을 잠그고 계산된 값을 보여 준다 */
+  const qtyVal = per > 0 ? round2(r.qty) : num(r.qty);
+  const qtyAttr = per > 0 ? ' disabled aria-label="' + escAttr(mat.name) + ' 자동 계산 수량"' : ' aria-label="' + escAttr(mat.name) + ' 사용량"';
+  return '<div class="mrow' + (per > 0 ? ' auto-qty' : '') + '" data-i="' + i + '">'
     + '<div class="mname"><b>' + esc(mat.name) + '</b><span class="mmeta">' + esc(metaBits.join(' · ')) + '</span></div>'
-    + '<div class="mfield qty"><input type="number" min="0" step="any" inputmode="decimal" data-act="qty" data-i="' + i + '" value="' + num(r.qty) + '" aria-label="' + escAttr(mat.name) + ' 사용량">' + unitControl + '</div>'
+    + '<div class="mfield qty"><input type="number" min="0" step="any" inputmode="decimal" data-act="qty" data-i="' + i + '" value="' + qtyVal + '"' + qtyAttr + '>' + unitControl + '</div>'
     + '<div class="mfield loss"><input type="number" min="0" step="any" inputmode="decimal" data-act="loss" data-i="' + i + '" value="' + num(r.loss) + '" aria-label="' + escAttr(mat.name) + ' 로스율"><span class="u">%</span></div>'
     + '<div class="mcost"><b>' + fmtW(r.cost) + '</b>' + conv + '</div>'
     + '<button type="button" class="icon-btn" data-act="del-item" data-i="' + i + '" title="빼기" aria-label="' + escAttr(mat.name) + ' 빼기">' + ico('x') + '</button>'
+    + '</div>'
+    + (mat.cat === 'pkg' ? perQtyBarHTML(it, i, m) : '');
+}
+/* 포장재 줄 밑 — 몇 개당 1개인지 고르는 버튼 줄 */
+function perQtyBarHTML(it, i, m){
+  const per = itemPerQty(it);
+  const bq = Math.max(0, num(m && m.batchQty));
+  const preset = PER_QTY_PRESETS.indexOf(per) >= 0;
+  const chips = PER_QTY_PRESETS.map(function(n){
+    const label = n === 0 ? '직접' : fmt(n) + '개당';
+    const on = (n === 0 ? per === 0 : per === n);
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="perqty" data-i="' + i + '" data-n="' + n + '"'
+      + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+  }).join('');
+  const note = per > 0
+    ? '1회 ' + fmt(bq) + '개 ÷ ' + fmt(per) + ' = ' + fmt2(itemQtyFor(m, it)) + '개 자동'
+    : '수량을 직접 넣습니다';
+  return '<div class="perqty-bar" data-i="' + i + '">'
+    + '<span class="pq-lab">몇 개당 1개</span>'
+    + '<div class="pq-chips">' + chips + '</div>'
+    + '<span class="pq-custom"><input type="number" min="0" step="any" inputmode="numeric" data-act="perqty-n" data-i="' + i + '"'
+    +   ' value="' + (per > 0 && !preset ? per : '') + '" placeholder="N" aria-label="몇 개당 1개 직접 입력"><em>개당</em></span>'
+    + '<span class="pq-note' + (per > 0 ? '' : ' off') + '">' + note + '</span>'
     + '</div>';
 }
 
@@ -4092,7 +4232,7 @@ function renderEditor(){
   (m.items || []).forEach((it, i) => {
     const mat = getMat(it.matId);
     if(!mat) return;
-    const html = rowHTML(calcItem(it, mat), i);
+    const html = rowHTML(calcItem(it, mat, itemQtyFor(m, it)), i, it, m);
     if(mat.cat === 'pkg') pkgRows.push(html); else ingRows.push(html);
   });
   const unit = m.unit || '개';
@@ -4132,6 +4272,7 @@ function renderEditor(){
     +   '<div class="section-head"><h3>' + ico('package', 'ico-sm ico-head') + ' 포장재</h3><span class="section-sum" id="pkg-sum"></span></div>'
     +   '<div class="rows" id="pkg-rows">' + (pkgRows.join('') || '<p class="empty-line">컵·박스·스티커 등을 추가하세요.</p>') + '</div>'
     + '</div>'
+    + laborSectionHTML(m)
     + '<div class="add-box">'
     +   '<div class="add-head"><span class="search-ico" aria-hidden="true">' + ico('search', 'ico-sm') + '</span><input id="mat-search" data-act="search" class="input" type="search" placeholder="재료·포장재 이름으로 찾기" value="' + escAttr(matSearch) + '" aria-label="재료 검색"></div>'
     +   '<div class="chips mat-chips" id="mat-chips"></div>'
@@ -4141,6 +4282,68 @@ function renderEditor(){
   updateSectionSums();
 }
 
+/* ---- 인건비 섹션 (원재료·포장재 아래) ---- */
+function laborFieldHTML(field, label, value, unit){
+  return '<div class="labor-field"><span class="lf-label">' + label + '</span>'
+    + '<span class="mfield"><input type="number" min="0" step="' + (field === 'wage' ? '100' : '1') + '" inputmode="numeric" data-act="labor" data-field="' + field + '"'
+    +   ' value="' + num(value) + '" aria-label="' + label + '"><span class="u">' + unit + '</span></span></div>';
+}
+function laborSectionHTML(m){
+  const l = laborOf(m);
+  const peopleChips = [0,1,2,3,4,5].map(function(n){
+    const on = l.people === n;
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="labor-quick" data-field="people" data-n="' + n + '"'
+      + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '</button>';
+  }).join('');
+  const hourChips = [2,4,6,8].map(function(n){
+    const on = l.hours === n;
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="labor-quick" data-field="hours" data-n="' + n + '"'
+      + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '</button>';
+  }).join('');
+  return '<div class="section" id="labor-section">'
+    + '<div class="section-head"><h3>' + ico('users', 'ico-sm ico-head') + ' 인건비</h3><span class="section-sum" id="labor-sum"></span></div>'
+    + '<div class="labor-grid">'
+    +   laborFieldHTML('people', '인원(명)', l.people, '명')
+    +   laborFieldHTML('hours', '작업 시간(시간)', l.hours, '시간')
+    +   laborFieldHTML('wage', '시급(원)', l.wage, '원')
+    + '</div>'
+    + '<div class="labor-quick"><span class="lq-lab">인원</span><div class="chips" id="labor-people-chips">' + peopleChips + '</div></div>'
+    + '<div class="labor-quick"><span class="lq-lab">시간</span><div class="chips" id="labor-hours-chips">' + hourChips + '</div></div>'
+    + '<p class="hint labor-hint" id="labor-hint"></p>'
+    + '</div>';
+}
+function laborHintHTML(m){
+  const l = laborOf(m);
+  const c = calcMenu(m);
+  if(!(l.people > 0) || !(l.hours > 0)){
+    return '인원과 시간을 넣으면 1개당 인건비가 원가에 함께 들어갑니다. 비워 두면 인건비 0원입니다.';
+  }
+  const one = m.unit === '잔' ? '1잔' : '1개';
+  return '1회 ' + fmt(l.people) + '명 × ' + fmt(l.hours) + '시간 × ' + fmtW(l.wage) + ' = <b>' + fmtW(c.laborCost) + '</b>'
+    + (c.batchQty > 0 ? ' → 낱개 ' + one + ' ' + fmtW(c.laborCost / c.batchQty) + '씩 원가에 들어갑니다.' : ' (1회 생산 수량을 넣으면 낱개 인건비가 나옵니다)');
+}
+function syncLaborViews(m){
+  if(!m) return;
+  const l = laborOf(m);
+  $$('#labor-section [data-act="labor"]').forEach(function(inp){
+    if(inp !== document.activeElement) inp.value = num(l[inp.dataset.field]);
+  });
+  $$('#labor-people-chips .chip').forEach(function(b){ b.classList.toggle('on', num(b.dataset.n) === l.people); b.setAttribute('aria-pressed', num(b.dataset.n) === l.people ? 'true' : 'false'); });
+  $$('#labor-hours-chips .chip').forEach(function(b){ b.classList.toggle('on', num(b.dataset.n) === l.hours); b.setAttribute('aria-pressed', num(b.dataset.n) === l.hours ? 'true' : 'false'); });
+}
+/* 인건비 한 칸 바꾸기 — 시급은 다음 메뉴에도 쓰도록 기본값으로 기억한다 */
+function setLabor(field, v){
+  const m = currentMenu();
+  if(!m) return;
+  const l = laborOf(m);
+  const nv = Math.max(0, num(v));
+  m.labor = {people:l.people, hours:l.hours, wage:l.wage};
+  m.labor[field] = nv;
+  if(field === 'wage' && nv > 0) state.settings.defaultWage = nv;
+  save();
+  syncLaborViews(m);
+  updateSectionSums(); updateResults(); renderMenuChips(); renderPrint();
+}
 function renderMatChips(){
   const m = currentMenu();
   const box = $('#mat-chips');
@@ -4169,14 +4372,50 @@ function updateSectionSums(){
   const m = currentMenu();
   if(!m) return;
   const c = calcMenu(m);
-  const a = $('#ing-sum'), b = $('#pkg-sum');
+  const a = $('#ing-sum'), b = $('#pkg-sum'), ls = $('#labor-sum');
   if(a) a.textContent = '배치 ' + fmtW(c.ingCost);
   if(b) b.textContent = '배치 ' + fmtW(c.pkgCost);
+  if(ls) ls.textContent = '배치 ' + fmtW(c.laborCost);
+  const lh = $('#labor-hint');
+  if(lh) lh.innerHTML = laborHintHTML(m);
+  syncLaborViews(m);
 }
 
 /* =========================================================
    6. 화면 — 결과 카드 / 배달 비교
    ========================================================= */
+/* 배달앱 비교 접기/펼치기 — 화면이 복잡해 보이지 않게 기본은 접어 둔다 */
+let dvOpen = false;
+function dvIsOpen(){
+  const body = $('#delivery-body');
+  return !!(body && !body.hidden);
+}
+function setDeliveryOpen(open){
+  const head = $('#dv-head'), body = $('#delivery-body');
+  if(!head || !body) return;
+  const willOpen = typeof open === 'boolean' ? open : body.hidden;
+  body.hidden = !willOpen;
+  dvOpen = willOpen;
+  head.classList.toggle('open', willOpen);
+  head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  const t = $('#dv-toggle-txt');
+  if(t) t.textContent = willOpen ? '접기' : '펼치기';
+  if(willOpen) updateDelivery();
+}
+function toggleDelivery(){ setDeliveryOpen(); }
+/* 접힌 머리에 보여 줄 한 줄 요약 */
+function renderDvSum(storeTotal, appTotal, diff, lab){
+  const el = $('#dv-sum');
+  if(!el) return;
+  if(!(storeTotal > 0) || !(appTotal > 0)){
+    el.textContent = '매장과 배달앱에 팔면 실제로 얼마가 남는지 비교합니다. 눌러서 펼치기.';
+    return;
+  }
+  const n = Math.abs(diff) < 1
+    ? '매장과 배달앱 순이익이 같습니다'
+    : '배달앱이 ' + (lab ? lab + ' 기준 ' : '') + fmtW(Math.abs(diff)) + (diff > 0 ? ' 더' : ' 덜') + ' 남습니다';
+  el.textContent = n;
+}
 function healthNote(rate){
   if(rate == null || rate <= 0) return {cls:'mid', txt:'판매가를 입력하면 원가율을 짚어 드립니다.'};
   if(rate < 30) return {cls:'ok', txt:'원가율 ' + pct(rate) + ' — 마진 여유가 큽니다. 재료를 조금 올려도 괜찮아요.'};
@@ -4185,12 +4424,45 @@ function healthNote(rate){
   return {cls:'bad', txt:'원가율 ' + pct(rate) + ' — 마진이 거의 남지 않습니다. 가격이나 레시피를 조정하세요.'};
 }
 
+/* 단위 원가를 재료·포장·인건비로 나눠 보여 주는 줄 */
+function splitParts(c){
+  const raw = [num(c.unitIng), num(c.unitPack), num(c.unitLabor)];
+  const parts = raw.map(function(v){ return Math.round(v); });
+  const total = Math.round(num(c.unitCost));
+  const diff = total - (parts[0] + parts[1] + parts[2]);
+  if(diff !== 0){
+    /* 세 칸을 더하면 화면의 단위 원가와 1원도 어긋나지 않게 가장 큰 칸에서 맞춘다 */
+    let idx = 0;
+    raw.forEach(function(v, i){ if(v > raw[idx]) idx = i; });
+    if(parts[idx] + diff < 0) idx = (idx + 1) % 3;
+    parts[idx] += diff;
+  }
+  return parts;
+}
+function splitHTML(c){
+  const p = splitParts(c);
+  const part = function(label, v){
+    return '<span class="' + (v > 0 ? '' : 'zero') + '">' + label + ' <b>' + fmtW(v) + '</b></span>';
+  };
+  return part('재료', p[0]) + '<span class="sep">+</span>'
+    + part('포장', p[1]) + '<span class="sep">+</span>'
+    + part('인건비', p[2]);
+}
+function renderSplit(c){
+  const el = $('#res-split');
+  if(!el) return;
+  if(!c || c.masked || c.unitIng == null){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = splitHTML(c);
+}
+
 function updateResults(){
   const m = currentMenu();
   if(!m){
     $('#res-menu-name').textContent = '메뉴 없음';
     ['#res-unit-cost','#res-cost-rate','#res-unit-margin','#res-batch-qty','#res-batch-cost','#res-batch-margin','#rec-price'].forEach(s => { $(s).textContent = '—'; });
     $('#rec-hint').textContent = '메뉴를 먼저 만들어 주세요.';
+    renderSplit(null);
     updateDelivery();
     return;
   }
@@ -4223,6 +4495,7 @@ function updateResults(){
       noteEl.hidden = true; noteEl.textContent = '';
     }
   }
+  renderSplit(c);
 
   const target = num(state.settings.marginTarget);
   $$('#margin-chips .chip[data-m]').forEach(b => b.classList.toggle('on', num(b.dataset.m) === target));
@@ -4355,6 +4628,7 @@ function updateDelivery(){
   }else{
     $('#dv-needed').textContent = '';
   }
+  renderDvSum(storeTotal, appTotal, diff, n > 0 ? lab : '');
 }
 
 /* =========================================================
@@ -4528,8 +4802,12 @@ function renderPrint(){
   const rows = state.menus.map(m => {
     const c = calcMenu(m);
     const su = c.sellUnit, suName = suLabel(su);
+    const sp = splitParts(c);
+    /* 단위 원가 아래 — 재료 + 포장 + 인건비 (재료 단가를 볼 권한이 있을 때만) */
+    const splitTxt = (c.unitIng == null) ? ''
+      : '<span class="p-split">재료 ' + fmtW(sp[0]) + ' + 포장 ' + fmtW(sp[1]) + ' + 인건비 ' + fmtW(sp[2]) + '</span>';
     return '<tr>'
-      + '<td class="nm">' + esc(m.name || '이름 없음') + '</td>'
+      + '<td class="nm">' + esc(m.name || '이름 없음') + splitTxt + '</td>'
       + '<td>' + esc(CAT_LABEL[m.cat] || '') + '</td>'
       + '<td class="r">' + esc(suName) + '</td>'
       + '<td class="r">' + fmt(c.batchQty) + (m.unit || '개') + '</td>'
@@ -4546,7 +4824,8 @@ function renderPrint(){
     const items = c.rows.map(r => '<tr>'
       + '<td>' + (r.mat.cat === 'pkg' ? '포장' : '재료') + '</td>'
       + '<td>' + esc(r.mat.name) + '</td>'
-      + '<td class="r">' + fmt2(r.qty) + unitLabel(r.unit) + (r.converted ? ' (≈' + fmt2(r.baseQty) + unitLabel(r.base) + ')' : '') + '</td>'
+      + '<td class="r">' + fmt2(r.qty) + unitLabel(r.unit) + (r.converted ? ' (≈' + fmt2(r.baseQty) + unitLabel(r.base) + ')' : '')
+      +   (r.auto ? ' <span class="p-auto">자동</span>' : '') + '</td>'
       + '<td class="r">' + (r.loss ? fmt2(r.loss) + '%' : '—') + '</td>'
       + '<td class="r">' + fmtW(r.cost) + '</td></tr>').join('');
     return '<section class="p-menu">'
@@ -4556,7 +4835,12 @@ function renderPrint(){
       + ' · 판매가 ' + fmtW(c.price) + ' · 원가율 ' + (c.price > 0 ? pct(c.costRate) : '—') + '</span></h3>'
       + '<table class="p-table p-detail"><thead><tr><th>구분</th><th>재료·포장재</th><th class="r">사용량</th><th class="r">로스율</th><th class="r">금액</th></tr></thead><tbody>'
       + (items || '<tr><td colspan="5">등록된 재료가 없습니다.</td></tr>')
-      + '</tbody><tfoot><tr><th colspan="4">1회 총 원가</th><th class="r">' + fmtW(c.batchCost) + '</th></tr></tfoot></table>'
+      + '</tbody><tfoot>'
+      + '<tr><th colspan="4">재료비</th><th class="r">' + fmtW(c.ingCost) + '</th></tr>'
+      + '<tr><th colspan="4">포장비</th><th class="r">' + fmtW(c.pkgCost) + '</th></tr>'
+      + '<tr><th colspan="4">인건비</th><th class="r">' + fmtW(c.laborCost) + '</th></tr>'
+      + '<tr class="p-total"><th colspan="4">1회 총 원가</th><th class="r">' + fmtW(c.batchCost) + '</th></tr>'
+      + '</tfoot></table>'
       + '</section>';
   }).join('');
   $('#print-sheet').innerHTML =
@@ -4586,11 +4870,13 @@ function ymd(){
 }
 function exportCSV(){
   if(demoBlockDownload()) return;
-  const head = ['메뉴','분류','판매 단위','1회 생산 수량','판매 단위 원가(원)','판매가(원)','원가율(%)','단위 마진(원)','1회 총마진(원)'];
+  const head = ['메뉴','분류','판매 단위','1회 생산 수량','판매 단위 원가(원)','재료비(원)','포장비(원)','인건비(원)','판매가(원)','원가율(%)','단위 마진(원)','1회 총마진(원)'];
   const lines = [head].concat(state.menus.map(m => {
     const c = calcMenu(m);
+    const sp = (c.unitIng == null) ? ['', '', ''] : splitParts(c);   /* 단가 권한이 없으면 빈칸 */
     return [m.name, (CAT_LABEL[m.cat] || ''), suLabel(c.sellUnit), c.batchQty + (m.unit || '개'),
-      Math.round(c.unitCost), Math.round(c.price), c.price > 0 ? pct(c.costRate) : '',
+      Math.round(c.unitCost), sp[0], sp[1], sp[2],
+      Math.round(c.price), c.price > 0 ? pct(c.costRate) : '',
       Math.round(c.unitMargin), Math.round(c.batchMargin)];
   }));
   const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
@@ -4626,7 +4912,8 @@ function restoreJSON(file){
    ========================================================= */
 function addMenu(){
   const cat = state.activeCat === 'all' ? state.categories[0].id : state.activeCat;
-  const m = {id:uid('menu_'), name:'새 메뉴', cat:cat, unit: cat === 'drink' ? '잔' : '개', batchQty:1, price:0, dvPrice:null, items:[]};
+  const m = {id:uid('menu_'), name:'새 메뉴', cat:cat, unit: cat === 'drink' ? '잔' : '개', batchQty:1, price:0, dvPrice:null, items:[
+  ], labor:{people:0, hours:0, wage:num(state.settings.defaultWage) || DEFAULT_WAGE}};
   state.menus.push(m);
   state.activeMenuId = m.id;
   save();
@@ -4692,9 +4979,14 @@ function scaleItemsToBatch(m, oldQty, newQty){
   if(!(from > 0) || !(to > 0)) return 0;   // 빈 값·0 중간 입력에서는 수량을 건드리지 않음
   const ratio = to / from;
   if(!isFinite(ratio) || ratio <= 0) return 0;
-  if(Math.abs(ratio - 1) < 1e-9) return 1;
-  (m.items || []).forEach(it => { it.qty = round2(num(it.qty) * ratio); });
-  return ratio;
+  /* 포장재 ‘몇 개당 1개’는 비율로 늘리지 않고 1회 생산 수량에서 다시 계산한다 */
+  (m.items || []).forEach(it => {
+    const per = itemPerQty(it);
+    if(per > 0){ it.qty = round2(to / per); return; }
+    if(Math.abs(ratio - 1) < 1e-9) return;
+    it.qty = round2(num(it.qty) * ratio);
+  });
+  return Math.abs(ratio - 1) < 1e-9 ? 1 : ratio;
 }
 function changeBatchQty(newRaw){
   const m = currentMenu();
@@ -4705,22 +4997,58 @@ function changeBatchQty(newRaw){
   if(newQty > 0) lastBatchQty[m.id] = newQty;
   return ratio;
 }
-/* 에디터를 다시 그리지 않고 수량 칸·줄 단가만 갱신(입력 포커스 유지) */
 function refreshItemRows(){
   const m = currentMenu();
   if(!m) return;
   (m.items || []).forEach((it, i) => {
     const row = document.querySelector('.mrow[data-i="' + i + '"]');
     if(!row) return;
-    const qtyInp = row.querySelector('[data-act="qty"]');
-    if(qtyInp && qtyInp !== document.activeElement) qtyInp.value = num(it.qty);
     const mat = getMat(it.matId);
     if(!mat) return;
-    const r = calcItem(it, mat);
+    const per = itemPerQty(it);
+    const r = calcItem(it, mat, itemQtyFor(m, it));
+    const qtyInp = row.querySelector('[data-act="qty"]');
+    if(qtyInp){
+      if(qtyInp !== document.activeElement) qtyInp.value = per > 0 ? round2(r.qty) : num(it.qty);
+      qtyInp.disabled = per > 0;
+    }
     const costEl = row.querySelector('.mcost');
     if(costEl) costEl.innerHTML = '<b>' + fmtW(r.cost) + '</b>' + (r.converted ? '<span class="conv">≈ ' + fmt2(r.baseQty) + unitLabel(r.base) + '</span>' : '');
+    if(mat.cat === 'pkg') refreshPerQtyBar(i, m, it);
   });
   updateSectionSums();
+}
+/* 포장재 줄의 ‘몇 개당 1개’ 버튼·안내만 다시 맞춘다(입력 중 커서를 잃지 않게) */
+function refreshPerQtyBar(i, m, it){
+  const bar = document.querySelector('.perqty-bar[data-i="' + i + '"]');
+  if(!bar) return;
+  const per = itemPerQty(it);
+  bar.querySelectorAll('.pq-chips .chip').forEach(function(b){
+    const n = num(b.dataset.n);
+    const on = (n === 0 ? per === 0 : per === n);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const note = bar.querySelector('.pq-note');
+  if(note){
+    note.classList.toggle('off', !(per > 0));
+    note.textContent = per > 0
+      ? '1회 ' + fmt(num(m && m.batchQty)) + '개 ÷ ' + fmt(per) + ' = ' + fmt2(itemQtyFor(m, it)) + '개 자동'
+      : '수량을 직접 넣습니다';
+  }
+}
+/* 포장재 몇 개당 1개 고르기 */
+function setPerQty(i, v){
+  const m = currentMenu();
+  if(!m) return;
+  const it = (m.items || [])[i];
+  if(!it) return;
+  const per = Math.max(0, num(v));
+  it.perQty = per > 0 ? Math.round(per * 10000) / 10000 : null;
+  if(per > 0) it.qty = round2(itemQtyFor(m, it));
+  save();
+  refreshItemRows();
+  updateResults(); renderMenuChips(); syncDeliveryPrice(); updateDelivery(); renderPrint();
 }
 function stepBatch(delta){
   const m = currentMenu();
@@ -5008,6 +5336,15 @@ document.addEventListener('click', function(e){
     case 'dv-same':
       if(m){ m.dvPrice = num(m.price); syncDeliveryPrice(); save(); updateDelivery(); }
       break;
+    case 'dv-toggle':
+      toggleDelivery();
+      break;
+    case 'perqty':
+      setPerQty(Number(actEl.dataset.i), num(actEl.dataset.n));
+      break;
+    case 'labor-quick':
+      setLabor(actEl.dataset.field, num(actEl.dataset.n));
+      break;
     case 'bep-mode':
       state.settings.bep.mode = actEl.dataset.mode;
       save(); renderBepChips(); updateBep();
@@ -5187,6 +5524,14 @@ document.addEventListener('input', function(e){
     }
     return;
   }
+  if(t.dataset.act === 'labor'){
+    setLabor(t.dataset.field, t.value);
+    return;
+  }
+  if(t.dataset.act === 'perqty-n'){
+    setPerQty(Number(t.dataset.i), t.value);
+    return;
+  }
   if(t.dataset.act === 'qty' || t.dataset.act === 'loss'){
     const m = currentMenu(); if(!m) return;
     const i = Number(t.dataset.i);
@@ -5194,7 +5539,7 @@ document.addEventListener('input', function(e){
     it[t.dataset.act] = num(t.value);
     const mat = getMat(it.matId);
     if(mat){
-      const r = calcItem(it, mat);
+      const r = calcItem(it, mat, itemQtyFor(m, it));
       const row = t.closest('.mrow');
       if(row){
         const costEl = row.querySelector('.mcost');
@@ -5328,6 +5673,10 @@ $('#preset-back').addEventListener('click', function(e){ if(e.target === this) c
 /* 판매 단위 관리 모달 — 바깥 누르기 */
 $('#su-back').addEventListener('click', function(e){ if(e.target === this) closeSellUnitManager(); });
 document.addEventListener('keydown', function(e){
+  /* 배달앱 비교 머리 — 키보드로도 접고 펼치기 */
+  if((e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') && e.target && e.target.id === 'dv-head'){
+    e.preventDefault(); toggleDelivery(); return;
+  }
   if(e.key === 'Escape'){
     if(suPendingDelete){ suPendingDelete = null; renderSellUnitManager(); return; }
     if(suIsOpen()){ closeSellUnitManager(); return; }
