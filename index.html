@@ -341,6 +341,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .su-row .su-row-cnt input{text-align:right}
 .su-row .su-row-cnt em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
 .su-row .su-fixed{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--muted-2);padding:0 6px}
+.su-row .input.su-ro{background:var(--soft);color:var(--muted);border-style:dashed;cursor:default}
 .su-empty{padding:10px 0;font-size:12.5px;color:var(--muted)}
 .su-add-row{display:flex;align-items:center;gap:8px;margin-top:10px}
 .su-add-row input[type=text]{flex:1 1 auto;min-width:0}
@@ -3944,11 +3945,12 @@ function pickSellUnit(id){
 /* ---- 단위 관리 창 ---- */
 function suIsOpen(){ const b = $('#su-back'); return !!(b && !b.hidden); }
 function suRowHTML(u){
+  const ro = u.fixed ? ' readonly title="기본 단위는 이름·수량을 고칠 수 없습니다"' : '';
   let h = '<div class="su-row" data-su-row="' + escAttr(u.id) + '">'
-    + '<input class="input su-row-name" type="text" maxlength="12" value="' + escAttr(u.name) + '"'
-    +   ' data-act="su-name" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 단위 이름" autocomplete="off">'
-    + '<div class="su-row-cnt"><input class="input" type="number" min="1" step="1" inputmode="numeric" value="' + num(u.count) + '"'
-    +   ' data-act="su-count" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 수량"><em>개</em></div>';
+    + '<input class="input su-row-name' + (u.fixed ? ' su-ro' : '') + '" type="text" maxlength="12" value="' + escAttr(u.name) + '"'
+    +   ' data-act="su-name" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 단위 이름" autocomplete="off"' + ro + '>'
+    + '<div class="su-row-cnt"><input class="input' + (u.fixed ? ' su-ro' : '') + '" type="number" min="1" step="1" inputmode="numeric" value="' + num(u.count) + '"'
+    +   ' data-act="su-count" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(u.name) + ' 수량"' + ro + '><em>개</em></div>';
   if(u.fixed){
     h += '<span class="su-fixed" title="기본 단위는 지울 수 없습니다">기본</span>';
   }else{
