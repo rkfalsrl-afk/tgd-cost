@@ -5516,7 +5516,7 @@ function init(){
    ========================================================= */
 (function installExitGuard(){
   const GAP = 2000;
-  let lastAt = 0, off = false;
+  let lastAt = 0, off = false, gestureArmed = false;
   const push = () => { try { history.pushState({ _exitGuard: 1 }, '', location.href); } catch(e){} };
   const closeTop = () => {
     if(askIsOpen()){ closeAsk(false); return true; }
@@ -5541,6 +5541,17 @@ function init(){
   const arm = () => { try { if(!(history.state && history.state._exitGuard)) push(); } catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
   else arm();
+  /* 안드로이드 크롬·홈 화면 앱은 사용자 손짓 없이 쌓은 기록 자리를 뒤로가기에서 건너뛴다
+     (History Manipulation Intervention) → 그대로 두면 첫 뒤로가기에 앱이 바로 닫힌다.
+     첫 터치·클릭 때 손짓과 함께 가드 자리를 한 번 더 쌓아 둔다. */
+  const armByGesture = () => {
+    if(gestureArmed) return;
+    gestureArmed = true;
+    push();
+  };
+  const GESTURE_OPT = { once: true, capture: true, passive: true };
+  try { document.addEventListener('pointerdown', armByGesture, GESTURE_OPT); } catch(e){}
+  try { document.addEventListener('touchstart', armByGesture, GESTURE_OPT); } catch(e){}
 })();
 init();
 })();
