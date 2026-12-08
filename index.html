@@ -2082,8 +2082,14 @@ function closeAsk(run, useExtra){
 /* =========================================================
    1. 기본 데이터 (전부 범용 샘플 · 회사 자료 없음)
    ========================================================= */
-/* 인건비 기본 시급 — 화면에서 고친 시급도 여기에 함께 남긴다 */
+/* 인건비 기본 시급·기본 인원(2026-12-09) — 공장 전체 24명 기준, 화면에서 고친 값도 여기에 함께 남긴다 */
 const DEFAULT_WAGE = 10320;
+const DEFAULT_PEOPLE = 24;   /* 공장 전체 인원 — 인원을 아직 안 넣은 메뉴는 24명으로 시작한다 */
+/* 기본 인원 — 저장된 값이 없거나 0이면 24명 */
+function defaultPeople(){
+  const v = num(state && state.settings ? state.settings.defaultPeople : 0);
+  return v > 0 ? v : DEFAULT_PEOPLE;
+}
 function defaultState(){
   return {
     v: 1,
@@ -2156,8 +2162,9 @@ function defaultState(){
       fee: 2500,
       /* 판매 단위 목록 — 기본 5개로 시작하고 직접 더한 단위가 여기에 쌓인다 */
       sellUnits: defaultSellUnits(),
-      /* 인건비 기본 시급 — 메뉴마다 쓰던 값을 여기에도 기억해 둔다 */
+      /* 인건비 기본 시급·기본 인원 — 메뉴마다 쓰던 값을 여기에도 기억해 둔다 */
       defaultWage: DEFAULT_WAGE,
+      defaultPeople: DEFAULT_PEOPLE,
       /* 구글 시트 실시간 연동 — 주소는 페이지에 넣지 않는다. 로그인 화면에서 넣은 값이 이 기기에만 남는다 */
       syncUrl: '',
       syncAuto: true,
@@ -2206,6 +2213,8 @@ function normalize(s){
   rebuildCatLabels(s.categories);
   s.settings = Object.assign({}, def.settings, s.settings || {});
   s.settings.bep = Object.assign({}, def.settings.bep, (s.settings || {}).bep || {});
+  /* 기본 인원 — 없거나 0이면 공장 전체 24명 */
+  s.settings.defaultPeople = num(s.settings.defaultPeople) > 0 ? num(s.settings.defaultPeople) : DEFAULT_PEOPLE;
   /* 판매 단위 목록 — 기본 5개 + 직접 더한 단위. 목록에서 빠진 단위를 쓰던 메뉴는 이름·수량을 그대로 지킨다 */
   s.settings.sellUnits = normalizeSellUnits(s.settings.sellUnits);
   s.sellUnits = s.settings.sellUnits;
@@ -2240,11 +2249,14 @@ function normalize(s){
     /* 서버가 붙여 준 합산 금액(재료 단가 권한이 없을 때만 온다) */
     cost: (m.cost == null || m.cost === '') ? null : num(m.cost),
     batchCost: (m.batchCost == null || m.batchCost === '') ? null : num(m.batchCost),
-    /* 인건비 — 인원·시간·시급. 없으면 null(=0원) */
+    /* 인건비 — 인원·시간·시급. 없으면 null(=0원)
+       peopleSet — 인원을 직접 고른 메뉴인지. 예전 메뉴(인원 0 · 시간 0)는 기본 인원으로 보여 준다 */
     labor: (function(){
       const l = m.labor;
       if(!l || typeof l !== 'object') return null;
-      return {people:Math.max(0, num(l.people)), hours:Math.max(0, num(l.hours)), wage:Math.max(0, num(l.wage))};
+      const o = {people:Math.max(0, num(l.people)), hours:Math.max(0, num(l.hours)), wage:Math.max(0, num(l.wage))};
+      if(l.peopleSet) o.peopleSet = true;
+      return o;
     })(),
     items: Array.isArray(m.items) ? m.items.filter(it => it && it.matId).map(it => ({
       matId:String(it.matId),
@@ -2849,6 +2861,7 @@ function applySheetData(rawData, savedAt){
     }
   });
   if(base.settings.defaultWage === undefined && num(state.settings.defaultWage) > 0) base.settings.defaultWage = state.settings.defaultWage;
+  if(base.settings.defaultPeople === undefined && defaultPeople() > 0) base.settings.defaultPeople = defaultPeople();
   const next = normalize(base);
   if(!next) throw new Error('시트 자료 형식이 맞지 않습니다 (메뉴·재료 목록이 없습니다)');
   next.menus.forEach(function(m){ if(!m.sellUnit && localSu[m.id]) m.sellUnit = localSu[m.id]; });
@@ -3498,12 +3511,18 @@ function itemQtyFor(menu, it){
 }
 /* ---- 인건비 ----
    인원(명) × 작업 시간(시간) × 시급(원) = 1회(배치) 인건비.
-   인원이나 시간이 0이면 인건비 0원 — 예전 메뉴와 똑같이 계산된다. */
+   인원이나 시간이 0이면 인건비 0원 — 예전 메뉴와 똑같이 계산된다.
+   2026-12-09 — 공장 전체 24명 기준: 인원을 아직 안 넣은 메뉴는 기본 인원(24명)으로 시작한다.
+   시간은 기본 0시간이라, 시간을 누르기 전까지는 인건비가 0원으로 유지된다(기존 원가 그대로). */
 function laborOf(m){
   const l = (m && m.labor) || {};
   const def = num(state.settings.defaultWage) || DEFAULT_WAGE;
-  return {people:Math.max(0, num(l.people)), hours:Math.max(0, num(l.hours)),
-          wage: num(l.wage) > 0 ? num(l.wage) : def};
+  const hours = Math.max(0, num(l.hours));
+  /* 인원이 통째로 비어 있거나(예전 메뉴), 0으로 남아 있으면서 시간도 0인 때(안 건드린 메뉴)는 기본 인원 */
+  const raw = l.people;
+  let people = (raw == null || raw === '') ? defaultPeople() : Math.max(0, num(raw));
+  if(people === 0 && hours === 0 && !l.peopleSet) people = defaultPeople();
+  return {people:people, hours:hours, wage: num(l.wage) > 0 ? num(l.wage) : def};
 }
 function laborBatch(m){
   const l = laborOf(m);
@@ -4293,12 +4312,17 @@ function laborFieldHTML(field, label, value, unit){
 }
 function laborSectionHTML(m){
   const l = laborOf(m);
-  const peopleChips = [0,1,2,3,4,5].map(function(n){
+  /* 인원 버튼 — 1인 기업과 공장 전체(24명)를 한눈에 고른다. 누르면 각각 1 · 24가 들어간다 */
+  const peopleList = [0, 1, 2, 3, 4, 5, DEFAULT_PEOPLE];
+  const peopleChips = peopleList.map(function(n){
     const on = l.people === n;
+    const label = n === 1 ? '1인' : (n === DEFAULT_PEOPLE ? n + '(공장)' : String(n));
+    const aria = n === 1 ? '1명(1인 기업)' : (n === DEFAULT_PEOPLE ? n + '명(공장 전체)' : n + '명');
     return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="labor-quick" data-field="people" data-n="' + n + '"'
-      + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '</button>';
+      + ' aria-label="' + aria + '" title="' + aria + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
   }).join('');
-  const hourChips = [2,4,6,8].map(function(n){
+  /* 시간 — 0·1을 넣어 인건비를 바로 끄고 켤 수 있게 한다 */
+  const hourChips = [0,1,2,4,6,8].map(function(n){
     const on = l.hours === n;
     return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="labor-quick" data-field="hours" data-n="' + n + '"'
       + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '</button>';
@@ -4318,11 +4342,16 @@ function laborSectionHTML(m){
 function laborHintHTML(m){
   const l = laborOf(m);
   const c = calcMenu(m);
-  if(!(l.people > 0) || !(l.hours > 0)){
+  const one = m.unit === '잔' ? '1잔' : '1개';
+  if(!(l.people > 0)){
     return '인원과 시간을 넣으면 1개당 인건비가 원가에 함께 들어갑니다. 비워 두면 인건비 0원입니다.';
   }
-  const one = m.unit === '잔' ? '1잔' : '1개';
-  return '1회 ' + fmt(l.people) + '명 × ' + fmt(l.hours) + '시간 × ' + fmtW(l.wage) + ' = <b>' + fmtW(c.laborCost) + '</b>'
+  /* 기본 인원 24명 · 0시간 — 시간을 누를 때까지는 0원이라는 것을 그대로 보여 준다 */
+  const calcLine = '1회 ' + fmt(l.people) + '명 × ' + fmt(l.hours) + '시간 × ' + fmtW(l.wage) + ' = <b>' + fmtW(c.laborCost) + '</b>';
+  if(!(l.hours > 0)){
+    return calcLine + ' (시간을 넣으면 1개당 인건비가 계산됩니다)';
+  }
+  return calcLine
     + (c.batchQty > 0 ? ' → 낱개 ' + one + ' ' + fmtW(c.laborCost / c.batchQty) + '씩 원가에 들어갑니다.' : ' (1회 생산 수량을 넣으면 낱개 인건비가 나옵니다)');
 }
 function syncLaborViews(m){
@@ -4341,8 +4370,12 @@ function setLabor(field, v){
   const l = laborOf(m);
   const nv = Math.max(0, num(v));
   m.labor = {people:l.people, hours:l.hours, wage:l.wage};
+  if(l.peopleSet) m.labor.peopleSet = true;
   m.labor[field] = nv;
   if(field === 'wage' && nv > 0) state.settings.defaultWage = nv;
+  /* 인원을 직접 고르면 그 메뉴는 그 인원을 지킨다(다음에 열어도 그대로).
+     기본 인원 24명은 앱 전체 기준이라, 한 메뉴의 인원을 고쳤다고 다른 메뉴까지 바꾸지 않는다. */
+  if(field === 'people') m.labor.peopleSet = true;
   save();
   syncLaborViews(m);
   updateSectionSums(); updateResults(); renderMenuChips(); renderPrint();
@@ -4916,7 +4949,7 @@ function restoreJSON(file){
 function addMenu(){
   const cat = state.activeCat === 'all' ? state.categories[0].id : state.activeCat;
   const m = {id:uid('menu_'), name:'새 메뉴', cat:cat, unit: cat === 'drink' ? '잔' : '개', batchQty:1, price:0, dvPrice:null, items:[
-  ], labor:{people:0, hours:0, wage:num(state.settings.defaultWage) || DEFAULT_WAGE}};
+  ], labor:{people:defaultPeople(), hours:0, wage:num(state.settings.defaultWage) || DEFAULT_WAGE}};
   state.menus.push(m);
   state.activeMenuId = m.id;
   save();
