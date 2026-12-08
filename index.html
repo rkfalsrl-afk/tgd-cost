@@ -3490,6 +3490,9 @@ function itemPerQty(it){ const n = num(it && it.perQty); return n > 0 ? n : 0; }
 function itemQtyFor(menu, it){
   const per = itemPerQty(it);
   if(!(per > 0)) return num(it.qty);
+  /* 몇 개당 1개는 포장재에만 쓴다 — 식재료로 바꾸면 직접 수량으로 돌아간다 */
+  const mat = getMat(it.matId);
+  if(!mat || mat.cat !== 'pkg') return num(it.qty);
   const bq = Math.max(0, num(menu && menu.batchQty));
   return bq > 0 ? bq / per : 0;   /* 계산은 나눈 값을 그대로(반올림 없이) 쓴다 */
 }
@@ -4170,7 +4173,7 @@ function rowHTML(r, i, it, m){
   const mat = r.mat;
   const u = r.unit;
   const isLiquid = r.base === 'ml';
-  const per = itemPerQty(it);
+  const per = mat.cat === 'pkg' ? itemPerQty(it) : 0;
   const metaBits = [];
   metaBits.push(fmt2(r.unitCost) + '원/' + unitLabel(r.base));
   if(isLiquid) metaBits.push('비중 ' + fmt2(densityOf(mat)));
@@ -4982,7 +4985,8 @@ function scaleItemsToBatch(m, oldQty, newQty){
   /* 포장재 ‘몇 개당 1개’는 비율로 늘리지 않고 1회 생산 수량에서 다시 계산한다 */
   (m.items || []).forEach(it => {
     const per = itemPerQty(it);
-    if(per > 0){ it.qty = round2(to / per); return; }
+    const mat = getMat(it.matId);
+    if(per > 0 && mat && mat.cat === 'pkg'){ it.qty = round2(to / per); return; }
     if(Math.abs(ratio - 1) < 1e-9) return;
     it.qty = round2(num(it.qty) * ratio);
   });
@@ -5007,10 +5011,11 @@ function refreshItemRows(){
     if(!mat) return;
     const per = itemPerQty(it);
     const r = calcItem(it, mat, itemQtyFor(m, it));
+    const autoQty = mat.cat === 'pkg' && per > 0;
     const qtyInp = row.querySelector('[data-act="qty"]');
     if(qtyInp){
-      if(qtyInp !== document.activeElement) qtyInp.value = per > 0 ? round2(r.qty) : num(it.qty);
-      qtyInp.disabled = per > 0;
+      if(qtyInp !== document.activeElement) qtyInp.value = autoQty ? round2(r.qty) : num(it.qty);
+      qtyInp.disabled = autoQty;
     }
     const costEl = row.querySelector('.mcost');
     if(costEl) costEl.innerHTML = '<b>' + fmtW(r.cost) + '</b>' + (r.converted ? '<span class="conv">≈ ' + fmt2(r.baseQty) + unitLabel(r.base) + '</span>' : '');
