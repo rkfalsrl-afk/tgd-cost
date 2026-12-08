@@ -117,6 +117,7 @@ input,select{font:inherit;color:inherit}
   display:flex;align-items:center;gap:9px;flex-wrap:wrap;
   padding:7px 20px;background:#f3f7fd;border-bottom:1px solid #dbe6f6;color:#26436f;font-size:12.5px;
 }
+.token-bar[hidden]{display:none !important}
 .token-bar .tb-ico{display:inline-flex;flex:none;color:var(--blue)}
 .token-bar .tb-ico .ico{width:15px;height:15px;vertical-align:0}
 .token-bar .tb-txt{flex:1 1 200px;min-width:0;font-weight:700}
@@ -1060,7 +1061,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
   </div>
 </header>
 
-<!-- 로그인 유지 안내·30일 연장 — 로그인(서버 세션)이 있으면 늘 보인다 -->
+<!-- 로그인 유지 안내·30일 연장 — 만료 5일 전부터만 보인다(평소에는 숨김) -->
 <div class="token-bar" id="token-bar" hidden role="status" aria-live="polite">
   <span class="tb-ico" aria-hidden="true"><svg class="ico"><use href="#i-rotate"/></svg></span>
   <span class="tb-txt" id="token-bar-text">로그인 유지 · 만료까지 30일</span>
@@ -2304,7 +2305,7 @@ function unlockScreen(){
 /* =========================================================
    로그인 유지 30일 · [30일 연장]
    · 서버(Code.gs) 토큰은 30일 동안 유효하고, [30일 연장]을 누르면 그 시점부터 다시 30일이 된다.
-   · 만료까지 5일 이하로 남으면 띠가 빨갗게 바뀌어 눈에 띄게 안내한다.
+   · 띠는 만료까지 TOKEN_WARN_DAYS(5일) 이하로 남았을 때만 띄운다. 평소(6일 이상)에는 자리를 차지하지 않는다.
    ========================================================= */
 const TOKEN_WARN_DAYS = 5;
 function tokenDaysLeft(exp){
@@ -2318,16 +2319,17 @@ function renderTokenBar(){
   const bar = $('#token-bar');
   if(!bar) return;
   const on = !!session.token && !document.body.classList.contains('is-locked');
-  bar.hidden = !on;
-  if(!on) return;
-  const d = tokenDaysLeft(session.exp);
+  const d = on ? tokenDaysLeft(session.exp) : null;
+  /* 평소에는 숨기고, 만료까지 5일 이하로 남았을 때만 띄운다. [30일 연장]에 성공하면 d = 30 이라 바로 사라진다. */
+  const show = on && d != null && d <= TOKEN_WARN_DAYS;
+  bar.hidden = !show;
+  bar.style.display = show ? '' : 'none';
+  if(!show) return;
   const txt = $('#token-bar-text');
-  bar.classList.toggle('warn', d != null && d <= TOKEN_WARN_DAYS);
+  bar.classList.toggle('warn', true);
   if(txt){
-    if(d == null) txt.textContent = '로그인 유지 기간을 확인하지 못했습니다 · [30일 연장]으로 다시 맞출 수 있습니다';
-    else if(d <= 0) txt.textContent = '로그인이 만료되었습니다 · 다시 로그인해 주세요';
-    else if(d <= TOKEN_WARN_DAYS) txt.textContent = '로그인 만료까지 ' + d + '일 남았습니다 — 연장해 주세요';
-    else txt.textContent = '로그인 유지 · 만료까지 ' + d + '일';
+    if(d <= 0) txt.textContent = '로그인이 만료되었습니다 · 다시 로그인해 주세요';
+    else txt.textContent = '로그인 만료까지 ' + d + '일 남았습니다 — 연장해 주세요';
   }
 }
 let extendingToken = false;
