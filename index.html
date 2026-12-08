@@ -733,7 +733,7 @@ body.ask-open{overflow:hidden}
 @media print{
   @page{size:A4;margin:12mm 12mm 12mm 20mm}   /* 왼쪽 펀치 여백 20mm — 새 앱 기본틀 */
   body{background:#fff;font-size:11pt}
-  .app-header,.tabbar,.app-footer,.toast,#toast,.sample-bar{display:none !important}
+  .app-header,.tabbar,.app-footer,.toast,#toast,.sample-bar,.token-bar{display:none !important}
   .panel{display:none !important;animation:none}
   #panel-print{display:block !important;padding:0;max-width:none}
   .print-toolbar,.print-guide,.panel-head,.pwa-card,.sync-card{display:none !important}
@@ -763,6 +763,7 @@ body.ask-open{overflow:hidden}
 body.is-locked #lock-screen{display:flex}
 body.is-locked > header.app-header,
 body.is-locked > .sample-bar,
+body.is-locked > .token-bar,
 body.is-locked > .tabbar,
 body.is-locked > main,
 body.is-locked > footer.app-footer{display:none !important}
