@@ -112,6 +112,23 @@ input,select{font:inherit;color:inherit}
 .sb-btn.close{width:26px;height:26px;padding:0;color:#5b6b86;background:#fff;border:1px solid #d8e5fb;box-shadow:var(--shadow-sm)}
 .sb-btn.close:hover{background:#eef4ff;color:var(--ink)}
 .sb-btn.close .ico{width:13px;height:13px;vertical-align:0}
+/* 로그인 유지 30일 — 남은 기간과 [30일 연장] */
+.token-bar{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:7px 20px;background:#f3f7fd;border-bottom:1px solid #dbe6f6;color:#26436f;font-size:12.5px;
+}
+.token-bar .tb-ico{display:inline-flex;flex:none;color:var(--blue)}
+.token-bar .tb-ico .ico{width:15px;height:15px;vertical-align:0}
+.token-bar .tb-txt{flex:1 1 200px;min-width:0;font-weight:700}
+.token-bar .tb-btn{display:inline-flex;align-items:center;gap:5px;border-radius:999px;font-size:12px;font-weight:800;
+  padding:5px 12px;white-space:nowrap;background:var(--blue);color:#fff;box-shadow:0 5px 12px -8px rgba(46,99,230,.95)}
+.token-bar .tb-btn:hover{background:var(--blue-dark)}
+.token-bar .tb-btn[disabled]{opacity:.62}
+.token-bar .tb-btn .ico{width:13px;height:13px;vertical-align:0}
+.token-bar.warn{background:#fdeeee;border-bottom-color:#f5cfcf;color:#8a1c1c}
+.token-bar.warn .tb-ico{color:#c81e1e}
+.token-bar.warn .tb-btn{background:#c81e1e}
+.token-bar.warn .tb-btn:hover{background:#a81818}
 @media(max-width:520px){
   .sample-bar{padding:8px 14px;gap:5px 7px}
   .sample-bar p{flex:1 1 0;font-size:12px;line-height:1.45}
@@ -929,7 +946,7 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
         <label for="login-pin">비밀번호</label>
         <input id="login-pin" type="password" maxlength="40" autocomplete="current-password" placeholder="비밀번호 4자 이상" autocapitalize="off" autocorrect="off" spellcheck="false">
       </div>
-      <label class="lock-remember" for="login-remember"><input id="login-remember" type="checkbox" checked> 이 기기에서 24시간 동안 유지</label>
+      <label class="lock-remember" for="login-remember"><input id="login-remember" type="checkbox" checked> 이 기기에서 30일 동안 유지</label>
       <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
       <button type="submit" class="lock-btn" id="login-btn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-unlock"/></svg>로그인</button>
     </form>
@@ -1041,6 +1058,13 @@ body.role-staff #editor-card::before{  content:'보기 전용 — 메뉴와 재�
     <button type="button" class="top-btn" id="btn-lock" data-act="lock" hidden><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>잠금</button>
   </div>
 </header>
+
+<!-- 로그인 유지 안내·30일 연장 — 로그인(서버 세션)이 있으면 늘 보인다 -->
+<div class="token-bar" id="token-bar" hidden role="status" aria-live="polite">
+  <span class="tb-ico" aria-hidden="true"><svg class="ico"><use href="#i-rotate"/></svg></span>
+  <span class="tb-txt" id="token-bar-text">로그인 유지 · 만료까지 30일</span>
+  <button type="button" class="tb-btn" id="token-extend" data-act="token-extend">30일 연장</button>
+</div>
 
 <!-- 예시(샘플) 메뉴 안내 — [예시 비우기]나 [닫기]를 누르면 다시 뜨지 않음 -->
 <div class="sample-bar" id="sample-bar" hidden>
@@ -2123,7 +2147,12 @@ function readTokenRecord(){
     if(!raw) return null;
     const o = JSON.parse(raw);
     if(!o || !o.token) return null;
-    if(!o.exp || Number(o.exp) < Date.now()) return null;
+    if(!o.exp || Number(o.exp) < Date.now()){
+      /* 만료된 로그인 기록은 남겨 두지 않는다 */
+      try{ sessionStorage.removeItem(TOK_KEY); }catch(e){}
+      try{ localStorage.removeItem(TOK_KEY); }catch(e){}
+      return null;
+    }
     return o;
   }catch(e){ return null; }
 }
@@ -2231,6 +2260,7 @@ function syncLockUrl(){
 }
 function showLock(msg, info){
   document.body.classList.add('is-locked');
+  renderTokenBar();
   setLockView('login');
   setLockUrlOpen(false);
   syncLockUrl();
@@ -2246,6 +2276,7 @@ function showLock(msg, info){
 function applyRole(){
   document.body.classList.toggle('role-staff', isStaff());
   document.body.classList.toggle('no-mat', costMasked());
+  renderTokenBar();
   $$('#tabbar .tab').forEach(function(b){ b.hidden = !hasPerm(b.dataset.tab); });
   $$('[data-panel]').forEach(function(p){ p.hidden = !hasPerm(p.dataset.panel); });
   const chip = $('#role-chip');
@@ -2266,6 +2297,63 @@ function unlockScreen(){
   applyRole();
   renderAll();
   switchTab(firstAllowedTab());
+  renderTokenBar();
+}
+
+/* =========================================================
+   로그인 유지 30일 · [30일 연장]
+   · 서버(Code.gs) 토큰은 30일 동안 유효하고, [30일 연장]을 누르면 그 시점부터 다시 30일이 된다.
+   · 만료까지 5일 이하로 남으면 띠가 빨갗게 바뀌어 눈에 띄게 안내한다.
+   ========================================================= */
+const TOKEN_WARN_DAYS = 5;
+function tokenDaysLeft(exp){
+  const v = Number(exp) || Number(session.exp) || 0;
+  if(!v) return null;
+  const ms = v - Date.now();
+  if(ms <= 0) return 0;
+  return Math.ceil(ms / 86400000);
+}
+function renderTokenBar(){
+  const bar = $('#token-bar');
+  if(!bar) return;
+  const on = !!session.token && !document.body.classList.contains('is-locked');
+  bar.hidden = !on;
+  if(!on) return;
+  const d = tokenDaysLeft(session.exp);
+  const txt = $('#token-bar-text');
+  bar.classList.toggle('warn', d != null && d <= TOKEN_WARN_DAYS);
+  if(txt){
+    if(d == null) txt.textContent = '로그인 유지 기간을 확인하지 못했습니다 · [30일 연장]으로 다시 맞출 수 있습니다';
+    else if(d <= 0) txt.textContent = '로그인이 만료되었습니다 · 다시 로그인해 주세요';
+    else if(d <= TOKEN_WARN_DAYS) txt.textContent = '로그인 만료까지 ' + d + '일 남았습니다 — 연장해 주세요';
+    else txt.textContent = '로그인 유지 · 만료까지 ' + d + '일';
+  }
+}
+let extendingToken = false;
+async function extendLogin(){
+  if(extendingToken) return false;
+  if(!session.token){ showLock('로그인이 만료되었습니다. 다시 로그인해 주세요.', true); return false; }
+  const btn = $('#token-extend');
+  extendingToken = true;
+  if(btn){ btn.disabled = true; btn.textContent = '연장 중…'; }
+  try{
+    const res = await postJson(sheetUrl(), {action:'extendToken', token:session.token});
+    if(!res || res.ok !== true) throw resError(res);
+    const exp = Number(res.expiresAt) || (Date.now() + 30 * 86400000);
+    const rec = readTokenRecord() || { token: session.token, role: session.role, perms: session.perms, user: session.user };
+    rec.token = session.token; rec.exp = exp;
+    session.exp = exp;
+    writeTokenRecord(rec, !!(localStorage.getItem(TOK_KEY)) );
+    renderTokenBar();
+    toast('로그인이 30일 연장되었습니다');
+    return true;
+  }catch(err){
+    if(!authFail(err)) toast((err && err.message) || '연장하지 못했습니다');
+    return false;
+  }finally{
+    extendingToken = false;
+    if(btn){ btn.disabled = false; btn.textContent = '30일 연장'; }
+  }
 }
 
 function resError(res){
@@ -2317,7 +2405,7 @@ function joinFailText(err){
 
 /* 로그인 성공 — 토큰을 이 기기에 남기고 화면을 연다 */
 function finishLogin(res, url, remember, named){
-  const exp = Number(res.expiresAt) || (Date.now() + 24 * 3600 * 1000);
+  const exp = Number(res.expiresAt) || (Date.now() + 30 * 86400000);
   const rec = {
     token: res.token, exp: exp,
     role: res.role === 'admin' ? 'admin' : 'staff',
@@ -2473,6 +2561,7 @@ function doLock(){
   state = defaultState();
   state.settings.syncUrl = keepUrl;
   try{ renderAll(); }catch(e){ /* 잠금 화면에서는 그려 봐야 보이지 않는다 */ }
+  renderTokenBar();
   showLock('잠갔습니다. 이름과 비밀번호를 다시 입력하세요.', true);
 }
 
@@ -2486,6 +2575,7 @@ function authFail(err){
   state = defaultState();
   state.settings.syncUrl = keepUrl;
   try{ renderAll(); }catch(e){}
+  renderTokenBar();
   showLock('로그인이 만료되었습니다. 이름과 비밀번호를 다시 입력해 주세요.', true);
   return true;
 }
@@ -4358,6 +4448,9 @@ document.addEventListener('click', function(e){
   switch(act){
     case 'lock':
       doLock();
+      break;
+    case 'token-extend':
+      extendLogin();
       break;
     case 'lock-tab': {
       setLockView(actEl.dataset.v);
