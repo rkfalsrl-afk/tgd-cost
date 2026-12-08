@@ -3522,7 +3522,7 @@ function laborOf(m){
   const raw = l.people;
   let people = (raw == null || raw === '') ? defaultPeople() : Math.max(0, num(raw));
   if(people === 0 && hours === 0 && !l.peopleSet) people = defaultPeople();
-  return {people:people, hours:hours, wage: num(l.wage) > 0 ? num(l.wage) : def};
+  return {people:people, hours:hours, wage: num(l.wage) > 0 ? num(l.wage) : def, peopleSet: !!l.peopleSet};
 }
 function laborBatch(m){
   const l = laborOf(m);
