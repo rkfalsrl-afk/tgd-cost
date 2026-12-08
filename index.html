@@ -3257,13 +3257,6 @@ function renderCatTabs(){
   }).join('');
   $('#cat-tabs').innerHTML = html;
 }
-/* 메뉴 편집기의 분류 선택 칩 — state.categories와 항상 같은 순서·이름 */
-function menuCatChipsHTML(selected){
-  return state.categories.map(c =>
-    '<button type="button" class="chip' + (selected === c.id ? ' on' : '') + '" data-act="menu-cat" data-cat="' + escAttr(c.id) + '">'
-    + ico(c.icon, 'ico-sm') + ' ' + esc(c.name) + '</button>').join('');
-}
-
 /* =========================================================
    4-1. 분류 관리 모달 — 추가 · 이름 수정 · 아이콘 · 삭제
    ========================================================= */
@@ -3534,14 +3527,11 @@ function deletePreset(id){
   toast('종류를 삭제했습니다.');
 }
 
-/* 분류가 바뀌면 탭·메뉴 칩·편집기 분류 칩·인쇄표를 함께 맞춤 */
+/* 분류가 바뀌면 탭·메뉴 칩·인쇄표를 함께 맞춤 */
 function syncCategoryViews(){
   rebuildCatLabels();
   renderCatTabs();
   renderMenuChips();
-  const m = currentMenu();
-  const box = $('#menu-cat-chips');
-  if(m && box) box.innerHTML = menuCatChipsHTML(m.cat);
   renderPrint();
   save();
 }
@@ -3659,9 +3649,6 @@ function renderEditor(){
     + '<div class="name-row">'
     +   '<input id="menu-name" class="input name-input" data-act="name" type="text" maxlength="30" value="' + escAttr(m.name || '') + '" placeholder="메뉴 이름" aria-label="메뉴 이름">'
     +   '<button type="button" class="icon-btn danger" data-act="del-menu" title="메뉴 삭제" aria-label="메뉴 삭제">' + ico('trash') + '</button>'
-    + '</div>'
-    + '<div class="chips" id="menu-cat-chips">'
-    +   menuCatChipsHTML(m.cat)
     + '</div>'
     + '</div>'
     + '<div class="field-grid">'
@@ -4471,9 +4458,6 @@ document.addEventListener('click', function(e){
       break;
     case 'del-menu':
       deleteMenu();
-      break;
-    case 'menu-cat':
-      if(m){ m.cat = actEl.dataset.cat; save(); renderEditor(); renderCatTabs(); renderMenuChips(); renderPrint(); }
       break;
     case 'step':
       stepBatch(Number(actEl.dataset.step) || 0);
@@ -5428,6 +5412,40 @@ function init(){
     showLock('', false);
   }
 }
+/* =========================================================
+   모바일 뒤로가기 2번 종료 가드
+   - 열린 창(확인·권한·분류·프리셋)이 있으면 그것만 닫는다
+   - 없으면 첫 뒤로가기는 막고 '한 번 더 누르면 나갑니다'
+   - 2초 안에 두 번째 뒤로가기가 오면 그대로 나간다
+   ========================================================= */
+(function installExitGuard(){
+  const GAP = 2000;
+  let lastAt = 0, off = false;
+  const push = () => { try { history.pushState({ _exitGuard: 1 }, '', location.href); } catch(e){} };
+  const closeTop = () => {
+    if(askIsOpen()){ closeAsk(false); return true; }
+    if(usersIsOpen()){ closeUsers(); return true; }
+    if(catIsOpen()){ closeCatManager(); return true; }
+    if(presetIsOpen()){ closePresetManager(); return true; }
+    return false;
+  };
+  window.addEventListener('popstate', () => {
+    if(off) return;
+    try { if(closeTop()){ lastAt = 0; push(); return; } } catch(e){}
+    const now = Date.now();
+    if(lastAt && now - lastAt < GAP){
+      off = true; lastAt = 0;
+      try { history.back(); } catch(e){}
+      return;
+    }
+    lastAt = now;
+    try { toast('한 번 더 누르면 나갑니다'); } catch(e){}
+    push();
+  });
+  const arm = () => { try { if(!(history.state && history.state._exitGuard)) push(); } catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+  else arm();
+})();
 init();
 })();
 </script>
