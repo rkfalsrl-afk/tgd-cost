@@ -507,6 +507,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .margin-custom label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
 .margin-custom .unit-input{flex:1;min-width:0}
 .batch-hint{margin:6px 0 0;font-size:11px;line-height:1.45}
+.batch-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:7px}
+.batch-ratio-btn{min-height:30px;padding:0 11px;font-size:11.5px;background:var(--blue-50);border-color:var(--blue-100);color:var(--blue-dark)}
+.batch-ratio-btn:hover{background:var(--blue-100);border-color:var(--blue-200);color:var(--blue-dark)}
+.batch-ratio-btn .ico{width:13px;height:13px}
+.batch-base-note{font-size:11px;font-weight:700;color:var(--muted-2);line-height:1.35;min-width:0}
 .diff-line{margin-top:12px;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--soft-2);border-radius:11px;padding:10px 12px;border:1px solid var(--line)}
 .diff-line b{color:var(--blue-dark);font-size:15px}
 .diff-line.neg b{color:var(--bad)}
@@ -3005,6 +3010,7 @@ function applySheetData(rawData, savedAt){
     next.settings.lastSheetSync = savedAt || sheetStamp();
     syncAutoMute = true; state = next; save(); syncAutoMute = false;
   }
+  resetRecipeBases();   /* 시트에서 받은 자료 기준으로 비율 기준도 새로 잡는다 */
   renderAll();
   renderSheetStatus();
 }
@@ -4440,7 +4446,11 @@ function renderEditor(){
     +     '<button type="button" class="step-btn" data-act="step" data-step="1" aria-label="하나 늘리기">' + ico('plus', 'ico-sm') + '</button>'
     +   '</div>'
     +   '<div class="chips quick-chips">' + (unit === '잔' ? [1,2,4,6,10] : [1,6,12,24]).map(n => '<button type="button" class="chip tiny' + (num(m.batchQty) === n ? ' on' : '') + '" data-act="batch-quick" data-n="' + n + '">' + n + '</button>').join('') + '</div>'
-    +   '<p class="hint batch-hint">수량을 바꾸면 아래 원재료·포장재 수량도 같은 비율로 함께 바뀝니다.</p>'
+    +   '<div class="batch-tools">'
+    +     '<button type="button" class="chip batch-ratio-btn" data-act="batch-scale" title="재료량을 기준 수량에서 지금 수량으로 같은 비율로 바꿉니다">' + ico('scale', 'ico-sm') + '비율 맞추기</button>'
+    +     '<span class="batch-base-note" id="batch-base-note"></span>'
+    +   '</div>'
+    +   '<p class="hint batch-hint">수량을 바꿔도 레시피 재료량은 그대로 유지되고, 1개 원가만 다시 계산됩니다.</p>'
     + '</div>'
     + '<div class="field">'
     +   '<label for="menu-price">' + esc(priceLab) + '</label>'
@@ -4567,6 +4577,18 @@ function renderMatChips(){
   }).join('');
 }
 
+/* 1회 생산 수량 칸 아래 — 지금 재료량이 어떤 수량 기준인지(수량을 바꿔 레시피를 고정해 둔 상태) 알려 준다 */
+function syncBatchBaseNote(m){
+  const el = $('#batch-base-note');
+  if(!el || !m) return;
+  const cur = Math.max(0, num(m.batchQty));
+  const b = num(recipeBaseQty[m.id]);
+  const unit = m.unit || '개';
+  el.textContent = (b > 0 && cur > 0 && Math.abs(cur - b) > 1e-9)
+    ? ('재료량은 ' + fmt(b) + unit + ' 기준 그대로')
+    : '';
+}
+
 function updateSectionSums(){
   const m = currentMenu();
   if(!m) return;
@@ -4578,6 +4600,7 @@ function updateSectionSums(){
   const lh = $('#labor-hint');
   if(lh) lh.innerHTML = laborHintHTML(m);
   syncLaborViews(m);
+  syncBatchBaseNote(m);
 }
 
 /* =========================================================
@@ -4695,6 +4718,9 @@ function updateResults(){
     }
   }
   renderSplit(c);
+  /* 판매 단위 칸 요약(1개 원가·낱개 원가)도 오른쪽 큰 카드와 같은 값으로 항상 맞춘다 (v17) */
+  const suSum = $('#su-sum');
+  if(suSum) suSum.innerHTML = suSummaryHTML(m);
 
   const target = num(state.settings.marginTarget);
   $$('#margin-chips .chip[data-m]').forEach(b => b.classList.toggle('on', num(b.dataset.m) === target));
@@ -5164,8 +5190,12 @@ function cycleItemUnit(i){
   save();
   renderEditor(); updateResults(); renderPrint();
 }
-/* 1회 생산 수량 변경 — 원재료·포장재 수량을 같은 비율로 함께 조정 (1개 원가 유지) */
-const lastBatchQty = {};   // 메뉴별 마지막 유효(>0) 생산 수량 — 빈 칸·0 타이핑 중에도 기준 유지
+/* 1회 생산 수량 변경 — 기본은 '레시피 고정'(2026-12-24 v17)
+   수량만 바꾸고 원재료·포장재 수량은 그대로 둔다 → 1개 원가·인건비/개만 다시 계산된다.
+   포장재 '몇 개당 1개'(perQty > 0)만 새 수량 ÷ per 로 다시 맞춘다(직접 수량 입력 항목은 고정).
+   재료량까지 같은 비율로 늘리거나 줄일 때만 [비율 맞추기] 버튼(applyBatchRatio)이 scaleItemsToBatch를 쓴다. */
+const lastBatchQty = {};     // 메뉴별 마지막 유효(>0) 생산 수량 — 빈 칸·0 타이핑 중에도 기준 유지
+const recipeBaseQty = {};    // 메뉴별 '지금 재료량이 기준으로 삼은 1회 생산 수량' — [비율 맞추기] 비율의 기준 (예: 750 → 700 이면 750)
 function round2(v){ return Math.round(num(v) * 100) / 100; }
 function batchBaseQty(m){
   const cur = num(m.batchQty);
@@ -5173,6 +5203,13 @@ function batchBaseQty(m){
   const last = num(lastBatchQty[m.id]);
   return last > 0 ? last : 0;
 }
+/* 지금 재료량의 기준 수량 — 아직 바꾼 적이 없으면 지금 1회 생산 수량이 기준 */
+function recipeBaseOf(m){
+  const b = num(m && recipeBaseQty[m.id]);
+  if(b > 0) return b;
+  return Math.max(0, num(m && m.batchQty));
+}
+function resetRecipeBases(){ Object.keys(recipeBaseQty).forEach(function(k){ delete recipeBaseQty[k]; }); }
 function scaleItemsToBatch(m, oldQty, newQty){
   const from = num(oldQty), to = num(newQty);
   if(!(from > 0) || !(to > 0)) return 0;   // 빈 값·0 중간 입력에서는 수량을 건드리지 않음
@@ -5192,10 +5229,54 @@ function changeBatchQty(newRaw){
   const m = currentMenu();
   if(!m) return 1;
   const newQty = Math.max(0, num(newRaw));
-  const ratio = scaleItemsToBatch(m, batchBaseQty(m), newQty) || 1;
+  /* 처음 바꾸는 순간의 수량을 '재료량 기준'으로 기억해 둔다 (750 → 700 이면 기준 750) */
+  if(!(num(recipeBaseQty[m.id]) > 0)){
+    const base = batchBaseQty(m);
+    if(base > 0) recipeBaseQty[m.id] = base;
+  }
+  /* 레시피 고정 — 식재료·직접 수량 포장재는 건드리지 않고, 포장재 '몇 개당 1개'만 새 수량 ÷ per 로 다시 맞춘다 */
+  if(newQty > 0){
+    (m.items || []).forEach(it => {
+      const per = itemPerQty(it);
+      const mat = getMat(it.matId);
+      if(per > 0 && mat && mat.cat === 'pkg') it.qty = round2(newQty / per);
+    });
+  }
   m.batchQty = newQty;
   if(newQty > 0) lastBatchQty[m.id] = newQty;
-  return ratio;
+  return 1;
+}
+/* [비율 맞추기] — 기준 수량 → 현재 수량 비율로 재료량을 맞춘다 (자체 HTML 확인 팝업, window.confirm 금지) */
+function applyBatchRatio(){
+  const m = currentMenu();
+  if(!m) return;
+  const cur = Math.max(0, num(m.batchQty));
+  const base = recipeBaseOf(m);
+  const unit = m.unit || '개';
+  if(!(cur > 0)){ toast('1회 생산 수량을 먼저 넣어 주세요.'); return; }
+  if(!(base > 0) || Math.abs(cur - base) < 1e-9){
+    toast('이미 재료량이 지금 1회 생산 수량(' + fmt(cur) + unit + ')과(와) 같습니다.');
+    return;
+  }
+  const ratio = cur / base;
+  const menuId = m.id;
+  askConfirm({
+    title: '비율 맞추기',
+    message: '기준 ' + fmt(base) + unit + ' → 현재 ' + fmt(cur) + unit + '(으)로\n재료량·포장재 수량도 같은 비율(' + fmt(ratio, 2) + '배)로 바꿀까요?',
+    okText: '비율 맞추기'
+  }, function(){
+    const mm = currentMenu();
+    if(!mm || mm.id !== menuId) return;
+    const nowCur = Math.max(0, num(mm.batchQty));
+    if(!(nowCur > 0)) return;
+    const from = recipeBaseOf(mm);
+    if(!(from > 0) || Math.abs(nowCur - from) < 1e-9) return;
+    scaleItemsToBatch(mm, from, nowCur);
+    recipeBaseQty[mm.id] = nowCur;
+    save();
+    refreshItemRows(); syncDeliveryPrice(); updateResults(); renderMenuChips(); renderPrint();
+    toast('재료량을 ' + fmt(from) + unit + ' → ' + fmt(nowCur) + unit + ' 비율로 맞췄습니다.');
+  });
 }
 function refreshItemRows(){
   const m = currentMenu();
@@ -5508,6 +5589,9 @@ document.addEventListener('click', function(e){
       break;
     case 'batch-quick':
       setBatch(num(actEl.dataset.n));
+      break;
+    case 'batch-scale':
+      applyBatchRatio();
       break;
     case 'unit-cycle':
       cycleMenuUnit();
